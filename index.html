@@ -514,13 +514,28 @@ html, body {
   padding-top: 8px;
 }
 .team-side {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 2px; align-items: center;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; align-items: center;
 }
-.col-back, .col-front {
+.col-back, .col-mid, .col-front {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.col-back { gap: 4px; transform: translateY(-10px); }
-.col-front { gap: 14px; transform: translateY(10px); }
+.col-back { gap: 3px; transform: translateY(-10px); }
+.col-mid { gap: 6px; transform: translateY(0px); }
+.col-front { gap: 10px; transform: translateY(10px); }
+.arena-dps-panel {
+  position: absolute; top: 6px; right: 6px; z-index: 17;
+  background: rgba(9, 13, 28, 0.84); border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 8px; padding: 4px 7px; font-size: 9.5px; color: #e2e8f0;
+  min-width: 112px; pointer-events: none; backdrop-filter: blur(3px);
+}
+@keyframes saiyanAura5  { 0%,100%{ filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 0 12px #f59e0b); } 50%{ filter: drop-shadow(0 0 12px #fef08a) drop-shadow(0 0 22px #f59e0b); } }
+@keyframes saiyanAura10 { 0%,100%{ filter: drop-shadow(0 0 7px #38bdf8) drop-shadow(0 0 14px #0284c7); } 50%{ filter: drop-shadow(0 0 14px #7dd3fc) drop-shadow(0 0 24px #38bdf8); } }
+@keyframes saiyanAura15 { 0%,100%{ filter: drop-shadow(0 0 8px #f43f5e) drop-shadow(0 0 16px #dc2626); } 50%{ filter: drop-shadow(0 0 16px #fda4af) drop-shadow(0 0 26px #ef4444); } }
+@keyframes saiyanAura20 { 0%,100%{ filter: drop-shadow(0 0 9px #e879f9) drop-shadow(0 0 18px #ffffff); } 50%{ filter: drop-shadow(0 0 18px #f0abfc) drop-shadow(0 0 30px #e879f9); } }
+.saiyan-5  { animation: saiyanAura5  1.1s ease-in-out infinite; }
+.saiyan-10 { animation: saiyanAura10 1.0s ease-in-out infinite; }
+.saiyan-15 { animation: saiyanAura15 0.9s ease-in-out infinite; }
+.saiyan-20 { animation: saiyanAura20 0.8s ease-in-out infinite; }
 
 .fighter-slot {
   position: relative; width: 100%; max-width: 98px; min-height: 64px;
@@ -1738,14 +1753,17 @@ html, body {
         </div>
         <canvas id="vfx-canvas" aria-hidden="true"></canvas>
         <div id="fx-layer"></div>
+        <div class="arena-dps-panel" id="arena-dps-panel" style="display:none;"></div>
         <div class="battlefield battlefield-with-npc" id="battlefield">
           <div id="player-hero-slot"></div>
           <div class="team-side" id="side-player">
             <div class="col-back" id="p-back"></div>
+            <div class="col-mid" id="p-mid"></div>
             <div class="col-front" id="p-front"></div>
           </div>
           <div class="team-side" id="side-enemy">
             <div class="col-front" id="e-front"></div>
+            <div class="col-mid" id="e-mid"></div>
             <div class="col-back" id="e-back"></div>
           </div>
           <div id="enemy-npc-slot"></div>
@@ -2018,6 +2036,7 @@ html, body {
         <button class="sub-tab" data-sub="multiplayer">🌐 多人連線</button>
         <button class="sub-tab" data-sub="leaderboard">🏆 排行榜</button>
         <button class="sub-tab" data-sub="boss">🌋 極巨／太晶團戰</button>
+        <button class="sub-tab" data-sub="world_raid">🌌 世界BOSS</button>
         <button class="sub-tab" data-sub="vipboss">👑 VIP BOSS</button>
         <button class="sub-tab" data-sub="maze">🌀 究級之洞</button>
         <button class="sub-tab" data-sub="shop">🏪 兌換商店</button>
@@ -3735,6 +3754,8 @@ html, body {
   }
   // === 10 隻 Boss／兌換限定 UR（抽蛋機無法抽出，只能透過打 Boss 捕捉／碎片或兌換商店取得） ===
   const BOSS_ONLY_UR_IDS = ['eternatus','zacian','lugia','hooh','kyogre','groudon','urshifu','zygardecomplete','melmetalgmax','teraterapagos'];
+  const VIP_ONLY_POKEMON = { 2:'victini', 4:'genesect', 6:'marshadow', 8:'zeraora', 10:'arceus' };
+  const VIP_ONLY_IDS = Object.values(VIP_ONLY_POKEMON);
   const GACHA_POOL_UR = ['mewtwo','rayquaza','zacian','koraidon','miraidon','ogerpon','eternatus','lugia','mew','suicune','hooh','celebi','kyogre','groudon','dialga','palkia','giratina','xerneas','yveltal','urshifu','terapagos','charizardmegax','charizardmegay','mewtwomegax','mewtwomegay','venusaurmega','blastoisemega','gengarmega','lucariomega','garchompmega','gardevoirmega'];
   const GACHA_POOL_SSR = ['charizard','blastoise','venusaur','meowscarada','skeledirge','quaquaval','dragonite','garchomp','dragapult','metagross','tyranitar','baxcalibur','gyarados','tinkaton','ceruledge','armarouge','alakazam','aerodactyl','sceptile','blaziken','swampert','milotic','salamence','torterra','infernape','empoleon','togekiss','hydreigon','volcarona','aegislash','goodra','incineroar','annihilape','kingambit','gholdengo','roaringmoon','ironvaliant'];
   const GACHA_POOL_SR = ['charmander','squirtle','bulbasaur','sprigatito','fuecoco','quaxly','pikachu','froakie','scorbunny','snorlax','umbreon','blissey','scizor','mimikyu','corviknight','dratini','gible','dreepy','vaporeon','jolteon','flareon','espeon','leafeon','glaceon','arcanine','machamp','lapras','ampharos','heracross','houndoom','aggron','flygon','absol','weavile','decidueye','toxtricity'];
@@ -3750,7 +3771,7 @@ html, body {
 
   [GACHA_POOL_UR, POOL_XY_MEGA, POOL_GMAX, POOL_TERA].forEach(arr => {
     for (let i = arr.length - 1; i >= 0; i--) {
-      if (BOSS_ONLY_UR_IDS.includes(arr[i])) arr.splice(i, 1);
+      if (BOSS_ONLY_UR_IDS.includes(arr[i]) || VIP_ONLY_IDS.includes(arr[i])) arr.splice(i, 1);
     }
   });
 
@@ -4034,23 +4055,23 @@ html, body {
   ];
 
   const WORLD_BOSSES = [
-    { id:'charizard', name:'超極巨・噴火龍',     maxHp:210000, rewardShard:'charizard', desc:'超極巨地獄滅焰，燃燒全場的烈焰翼龍', theme:'fire' },
-    { id:'gengar',    name:'超極巨・耿鬼',       maxHp:220000, rewardShard:'gengar',    desc:'超極巨幻影幽魂，從暗影深淵發動奇襲', theme:'psychic' },
-    { id:'snorlax',   name:'超極巨・卡比獸',     maxHp:260000, rewardShard:'snorlax',   desc:'超極巨資源再生，擁有極高血量與鐵壁身軀', theme:'grass' },
-    { id:'lapras',    name:'超極巨・乘龍',       maxHp:235000, rewardShard:'lapras',    desc:'超極巨極光旋律，以暴風雪與水柱封鎖敵陣', theme:'water' },
-    { id:'mewtwo',    name:'超極巨・超夢夢',     maxHp:250000, rewardShard:'mewtwo',    desc:'超能力系霸主，使用精神擊破震撼全場', theme:'psychic' },
-    { id:'rayquaza',  name:'超級裂空座降臨',     maxHp:280000, rewardShard:'rayquaza',  desc:'天空之龍，畫龍點睛橫掃隊伍', theme:'grass' },
-    { id:'dialga',    name:'太晶首領・帝牙盧卡', maxHp:310000, rewardShard:'dialga',    desc:'鋼鐵龍神太晶化，時光咆哮撕裂空間', theme:'electric' },
-    { id:'palkia',    name:'太晶首領・帕路奇亞', maxHp:310000, rewardShard:'palkia',    desc:'水龍神太晶化，亞空裂斬貫穿防線', theme:'water' },
-    { id:'giratina',  name:'太晶首領・騎拉帝納', maxHp:330000, rewardShard:'giratina',  desc:'反轉世界支配者，暗影潛襲致命一擊', theme:'psychic' },
-    { id:'melmetalgmax', name:'極巨美錄梅塔', maxHp:360000, rewardShard:'melmetalgmax', desc:'伽勒爾鋼鐵巨神，超強防禦與液態金屬重擊', theme:'electric' },
-    { id:'cinderacegmax', name:'極巨閃焰王牌', maxHp:320000, rewardShard:'cinderacegmax', desc:'超極巨火球連轟，高速爆發', theme:'fire' },
-    { id:'zygardecomplete', name:'基格爾德・完全體', maxHp:380000, rewardShard:'zygardecomplete', desc:'卡洛斯秩序守護者，雙防與核心懲罰', theme:'sandstorm' },
-    { id:'eternatus', name:'無極巨化・無極汰那', maxHp:340000, rewardShard:'eternatus', desc:'伽勒爾災厄之源，超高血量與毒龍吐息', theme:'psychic' },
-    { id:'koraidon',  name:'太晶首領・故勒頓',   maxHp:320000, rewardShard:'koraidon',  desc:'帕底亞太古王者，全開猛撞無堅不摧', theme:'fire' },
-    { id:'miraidon',      name:'太晶首領・密勒頓',   maxHp:320000, rewardShard:'miraidon',      desc:'帕底亞未來龍騎，閃電猛衝高壓轟炸', theme:'electric' },
-    { id:'charizardmegay',name:'超級・噴火龍 Y',     maxHp:300000, rewardShard:'charizardmegay',desc:'大晴天烈日主宰，灼熱蒼穹燃盡全場', theme:'fire' },
-    { id:'rayquazablack', name:'異色・黑色烈空座',   maxHp:360000, rewardShard:'rayquazablack', desc:'傳說漆黑天空之龍，終焉畫龍點睛降臨', theme:'mist' }
+    { id:'charizard', name:'超極巨・噴火龍',     maxHp:2100000, rewardShard:'charizard', desc:'超極巨地獄滅焰，燃燒全場的烈焰翼龍', theme:'fire' },
+    { id:'gengar',    name:'超極巨・耿鬼',       maxHp:2200000, rewardShard:'gengar',    desc:'超極巨幻影幽魂，從暗影深淵發動奇襲', theme:'psychic' },
+    { id:'snorlax',   name:'超極巨・卡比獸',     maxHp:2600000, rewardShard:'snorlax',   desc:'超極巨資源再生，擁有極高血量與鐵壁身軀', theme:'grass' },
+    { id:'lapras',    name:'超極巨・乘龍',       maxHp:2350000, rewardShard:'lapras',    desc:'超極巨極光旋律，以暴風雪與水柱封鎖敵陣', theme:'water' },
+    { id:'mewtwo',    name:'超極巨・超夢夢',     maxHp:2500000, rewardShard:'mewtwo',    desc:'超能力系霸主，使用精神擊破震撼全場', theme:'psychic' },
+    { id:'rayquaza',  name:'超級裂空座降臨',     maxHp:2800000, rewardShard:'rayquaza',  desc:'天空之龍，畫龍點睛橫掃隊伍', theme:'grass' },
+    { id:'dialga',    name:'太晶首領・帝牙盧卡', maxHp:3100000, rewardShard:'dialga',    desc:'鋼鐵龍神太晶化，時光咆哮撕裂空間', theme:'electric' },
+    { id:'palkia',    name:'太晶首領・帕路奇亞', maxHp:3100000, rewardShard:'palkia',    desc:'水龍神太晶化，亞空裂斬貫穿防線', theme:'water' },
+    { id:'giratina',  name:'太晶首領・騎拉帝納', maxHp:3300000, rewardShard:'giratina',  desc:'反轉世界支配者，暗影潛襲致命一擊', theme:'psychic' },
+    { id:'melmetalgmax', name:'極巨美錄梅塔', maxHp:3600000, rewardShard:'melmetalgmax', desc:'伽勒爾鋼鐵巨神，超強防禦與液態金屬重擊', theme:'electric' },
+    { id:'cinderacegmax', name:'極巨閃焰王牌', maxHp:3200000, rewardShard:'cinderacegmax', desc:'超極巨火球連轟，高速爆發', theme:'fire' },
+    { id:'zygardecomplete', name:'基格爾德・完全體', maxHp:3800000, rewardShard:'zygardecomplete', desc:'卡洛斯秩序守護者，雙防與核心懲罰', theme:'sandstorm' },
+    { id:'eternatus', name:'無極巨化・無極汰那', maxHp:3400000, rewardShard:'eternatus', desc:'伽勒爾災厄之源，超高血量與毒龍吐息', theme:'psychic' },
+    { id:'koraidon',  name:'太晶首領・故勒頓',   maxHp:3200000, rewardShard:'koraidon',  desc:'帕底亞太古王者，全開猛撞無堅不摧', theme:'fire' },
+    { id:'miraidon',      name:'太晶首領・密勒頓',   maxHp:3200000, rewardShard:'miraidon',      desc:'帕底亞未來龍騎，閃電猛衝高壓轟炸', theme:'electric' },
+    { id:'charizardmegay',name:'超級・噴火龍 Y',     maxHp:3000000, rewardShard:'charizardmegay',desc:'大晴天烈日主宰，灼熱蒼穹燃盡全場', theme:'fire' },
+    { id:'rayquazablack', name:'異色・黑色烈空座',   maxHp:3600000, rewardShard:'rayquazablack', desc:'傳說漆黑天空之龍，終焉畫龍點睛降臨', theme:'mist' }
   ];
   let selectedBossId = null;
 
@@ -4116,6 +4137,33 @@ html, body {
     poison:'☠️', ground:'⛰️', flying:'🕊️', psychic:'🔮', bug:'🐞', rock:'🪨',
     ghost:'👻', dragon:'🐉', dark:'🌙', steel:'⚙️', fairy:'✨', normal:'⭐'
   };
+
+  function getStarAuraClass(stars) {
+    const s = Number(stars || 0);
+    if (s >= 20) return 'saiyan-20';
+    if (s >= 15) return 'saiyan-15';
+    if (s >= 10) return 'saiyan-10';
+    if (s >= 5)  return 'saiyan-5';
+    return '';
+  }
+
+  function getTacticalClass(spId) {
+    const sp = POKEDEX[spId];
+    if (!sp) return { id:'mid', label:'中排', ico:'⚔️', color:'#38bdf8' };
+    if (DIG_DIVER_SET.has(spId) || FLY_DIVER_SET.has(spId)) {
+      return { id:'assassin', label:'刺客', ico:'🦅', color:'#f43f5e' };
+    }
+    if (sp.role === '輔助' || (sp.heal && sp.heal > 0)) {
+      return { id:'support', label:'輔助', ico:'✨', color:'#34d399' };
+    }
+    if (sp.role === '坦克' || GUARDIAN_SET.has(spId)) {
+      return { id:'tank', label:'前排', ico:'🛡️', color:'#fbbf24' };
+    }
+    if (sp.role === '戰士') {
+      return { id:'mid', label:'中排', ico:'⚔️', color:'#60a5fa' };
+    }
+    return { id:'ranged', label:'後排', ico:'🏹', color:'#c084fc' };
+  }
 
   function getEvoStars(speciesId) {
     const sp = POKEDEX[speciesId];
@@ -4378,17 +4426,17 @@ html, body {
   }
 
   const VIP_LEVELS = [
-    { lv:0,  req:0,    statPct:0.00, afkPct:0.00, goldXpPct:0.00, desc:'尚未啟動 VIP 特權，擊敗 VIP BOSS 獲取點數升級！' },
-    { lv:1,  req:50,   statPct:0.05, afkPct:0.10, goldXpPct:0.08, desc:'全隊全屬性 +5%｜掛機收益 +10%｜金幣經驗 +8%' },
-    { lv:2,  req:150,  statPct:0.10, afkPct:0.20, goldXpPct:0.16, desc:'全隊全屬性 +10%｜掛機收益 +20%｜金幣經驗 +16%' },
-    { lv:3,  req:300,  statPct:0.16, afkPct:0.32, goldXpPct:0.25, desc:'全隊全屬性 +16%｜掛機收益 +32%｜金幣經驗 +25%' },
-    { lv:4,  req:500,  statPct:0.22, afkPct:0.45, goldXpPct:0.35, desc:'全隊全屬性 +22%｜掛機收益 +45%｜金幣經驗 +35%' },
-    { lv:5,  req:800,  statPct:0.30, afkPct:0.60, goldXpPct:0.45, desc:'全隊全屬性 +30%｜掛機收益 +60%｜金幣經驗 +45%' },
-    { lv:6,  req:1200, statPct:0.38, afkPct:0.75, goldXpPct:0.58, desc:'全隊全屬性 +38%｜掛機收益 +75%｜金幣經驗 +58%' },
-    { lv:7,  req:1700, statPct:0.46, afkPct:0.90, goldXpPct:0.70, desc:'全隊全屬性 +46%｜掛機收益 +90%｜金幣經驗 +70%' },
-    { lv:8,  req:2300, statPct:0.55, afkPct:1.10, goldXpPct:0.85, desc:'全隊全屬性 +55%｜掛機收益 +110%｜金幣經驗 +85%' },
-    { lv:9,  req:3000, statPct:0.65, afkPct:1.30, goldXpPct:1.00, desc:'全隊全屬性 +65%｜掛機收益 +130%｜金幣經驗 +100%' },
-    { lv:10, req:4000, statPct:0.80, afkPct:1.60, goldXpPct:1.25, desc:'全隊全屬性 +80%｜掛機收益 +160%｜金幣經驗 +125%' }
+    { lv:0,  req:0,     statPct:0.00, afkPct:0.00, goldXpPct:0.00, rewGems:0,    desc:'尚未啟動 VIP 特權，擊敗 VIP BOSS 獲取點數升級！' },
+    { lv:1,  req:150,   statPct:0.04, afkPct:0.08, goldXpPct:0.08, rewGems:300,  desc:'全隊全屬性 +4%｜掛機收益 +8%｜VIP禮包 300💎' },
+    { lv:2,  req:450,   statPct:0.08, afkPct:0.16, goldXpPct:0.15, rewGems:500,  vipPoke:'victini',   desc:'全隊全屬性 +8%｜🎁 限定解鎖【比克提尼】+500💎' },
+    { lv:3,  req:900,   statPct:0.12, afkPct:0.25, goldXpPct:0.22, rewGems:800,  desc:'全隊全屬性 +12%｜掛機收益 +25%｜VIP禮包 800💎' },
+    { lv:4,  req:1500,  statPct:0.16, afkPct:0.35, goldXpPct:0.30, rewGems:1000, vipPoke:'genesect',  desc:'全隊全屬性 +16%｜🎁 限定解鎖【蓋諾賽克特】+1000💎' },
+    { lv:5,  req:2400,  statPct:0.22, afkPct:0.45, goldXpPct:0.38, rewGems:1200, desc:'全隊全屬性 +22%｜掛機收益 +45%｜VIP禮包 1200💎' },
+    { lv:6,  req:3600,  statPct:0.28, afkPct:0.55, goldXpPct:0.48, rewGems:1500, vipPoke:'marshadow', desc:'全隊全屬性 +28%｜🎁 限定解鎖【瑪夏多】+1500💎' },
+    { lv:7,  req:5100,  statPct:0.34, afkPct:0.65, goldXpPct:0.58, rewGems:1800, desc:'全隊全屬性 +34%｜掛機收益 +65%｜VIP禮包 1800💎' },
+    { lv:8,  req:6900,  statPct:0.40, afkPct:0.80, goldXpPct:0.70, rewGems:2200, vipPoke:'zeraora',   desc:'全隊全屬性 +40%｜🎁 限定解鎖【捷拉奧拉】+2200💎' },
+    { lv:9,  req:9000,  statPct:0.48, afkPct:0.95, goldXpPct:0.85, rewGems:2800, desc:'全隊全屬性 +48%｜掛機收益 +95%｜VIP禮包 2800💎' },
+    { lv:10, req:12000, statPct:0.58, afkPct:1.20, goldXpPct:1.00, rewGems:4000, vipPoke:'arceus',    desc:'全隊全屬性 +58%｜🎁 限定解鎖【阿爾宙斯】+4000💎' }
   ];
 
   function getVipInfo() {
@@ -4418,19 +4466,41 @@ html, body {
         <div style="font-weight:900;font-size:12px;">✨ 當前生效特權</div>
         <div style="font-size:11px;margin-top:3px;">${v.cur.desc}</div>
       </div>
-      <div style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
-        ${VIP_LEVELS.slice(1).map(lv => `
-          <div class="equip-slot" style="${v.cur.lv>=lv.lv?'border-color:#fde047 !important;':''}">
-            <div style="display:flex;justify-content:space-between;font-weight:900;font-size:11px;">
-              <span>VIP ${lv.lv} ${v.cur.lv>=lv.lv?'✓':''}</span>
-              <span>需 ${lv.req} 點</span>
+      <div style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
+        ${VIP_LEVELS.slice(1).map(lv => {
+          const unlocked = v.cur.lv >= lv.lv;
+          const claimed = !!(state.vipClaimed && state.vipClaimed[lv.lv]);
+          const vp = lv.vipPoke && POKEDEX[lv.vipPoke] ? POKEDEX[lv.vipPoke] : null;
+          return `
+          <div class="equip-slot" style="${unlocked?'border-color:#fde047 !important;':''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:11px;">
+              <span>VIP ${lv.lv} ${unlocked?'✓':''} ${vp ? `｜👑 限定：${vp.name}` : ''}</span>
+              <span>需 ${lv.req.toLocaleString()} 點</span>
             </div>
-            <div style="font-size:10px;">${lv.desc}</div>
-          </div>
-        `).join('')}
+            <div style="font-size:10px;margin:2px 0;">${lv.desc}</div>
+            ${unlocked && !claimed ? `<button class="btn btn-gold btn-sm" style="margin-top:3px;width:100%;" data-claim-vip="${lv.lv}">🎁 領取 VIP ${lv.lv} 獎勵（+${lv.rewGems}💎${vp?' + '+vp.name:''}）</button>` : (claimed ? `<div style="font-size:9.5px;color:#4ade80;font-weight:800;">✅ 已領取 VIP ${lv.lv} 專屬獎勵</div>` : '')}
+          </div>`;
+        }).join('')}
       </div>
       <button class="btn btn-red" id="btn-go-vip-boss" style="width:100%;">⚔️ 前往挑戰 VIP BOSS 賺點數</button>
     `);
+    document.querySelectorAll('[data-claim-vip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tLv = parseInt(btn.dataset.claimVip, 10);
+        const spec = VIP_LEVELS.find(x => x.lv === tLv);
+        if (!spec || getVipInfo().cur.lv < tLv) return;
+        if (!state.vipClaimed) state.vipClaimed = {};
+        if (state.vipClaimed[tLv]) return;
+        state.vipClaimed[tLv] = true;
+        state.res.gems = (state.res.gems || 0) + (spec.rewGems || 0);
+        let msg = `👑 領取 VIP ${tLv} 獎勵：+${spec.rewGems}💎`;
+        if (spec.vipPoke && POKEDEX[spec.vipPoke]) {
+          addPokemon(spec.vipPoke, 1);
+          msg += `、獲得 VIP 限定神獸【${POKEDEX[spec.vipPoke].name}】！`;
+        }
+        saveState(); playSfx('ur'); toast(msg); openVipModal(); renderAll();
+      });
+    });
     document.getElementById('btn-go-vip-boss').addEventListener('click', () => {
       closeModal();
       dungeonSub = 'vipboss';
@@ -5200,6 +5270,7 @@ html, body {
     [...activeOwned, ...activeDeployed].forEach(b => {
       Object.entries(b.bonus).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; });
     });
+    Object.keys(totals).forEach(k => { totals[k] = +(totals[k] * 0.5).toFixed(4); });
     return { activeOwned, activeDeployed, totals };
   }
 
@@ -5443,24 +5514,35 @@ html, body {
   // 7. CORE PROGRESSION CALCULATIONS (Resonance, Stats, Equipment, Tech, Dex)
   // =========================================================================
   const FORMATIONS = [
-    { id:'3_3', name:'3前3後', front:3, back:3 },
-    { id:'2_4', name:'2前4後', front:2, back:4 },
-    { id:'4_2', name:'4前2後', front:4, back:2 },
-    { id:'1_5', name:'1前5後', front:1, back:5 },
-    { id:'5_1', name:'5前1後', front:5, back:1 }
+    { id:'3_2_2', name:'3前2中2後', front:3, mid:2, back:2 },
+    { id:'4_1_2', name:'4前1中2後', front:4, mid:1, back:2 },
+    { id:'3_3_1', name:'3前3中1後', front:3, mid:3, back:1 },
+    { id:'2_3_2', name:'2前3中2後', front:2, mid:3, back:2 },
+    { id:'2_2_3', name:'2前2中3後', front:2, mid:2, back:3 },
+    { id:'1_3_3', name:'1前3中3後', front:1, mid:3, back:3 }
   ];
 
   function getMaxTeamSize() {
-    return 6; // 直接解鎖 6 隻出戰！
+    return 7; // 7 隻出戰（前/中/後排）！
+  }
+
+  function getActiveFormation() {
+    return FORMATIONS.find(x => x.id === state.formationType) || FORMATIONS[0];
   }
 
   function getFormationFrontCount() {
-    const f = FORMATIONS.find(x => x.id === state.formationType) || FORMATIONS[0];
-    return f.front;
+    return getActiveFormation().front;
+  }
+
+  function getFighterRowZone(slotIdx) {
+    const fm = getActiveFormation();
+    if (slotIdx < fm.front) return 'front';
+    if (slotIdx < fm.front + (fm.mid || 0)) return 'mid';
+    return 'back';
   }
 
   function isFrontSlot(slotIdx) {
-    return slotIdx < getFormationFrontCount();
+    return getFighterRowZone(slotIdx) === 'front';
   }
 
   function getSlotPositionBonus(isFront) {
@@ -5510,7 +5592,7 @@ html, body {
         lvSum += (state.gymTech[t.id] || 0);
       }
     });
-    return lvSum * 0.04; // +4% HP/ATK/DEF per matching tech level
+    return lvSum * 0.005; // +0.5% HP/ATK/DEF per matching tech level
   }
 
   const SUPPORT_ITEM_KEYS = ['potion', 'atk', 'shield', 'en', 'spd'];
@@ -5644,14 +5726,14 @@ html, body {
   }
 
   const HERO_SKILL_TREE = [
-    { id: 'rally_atk',     cat: 'buff',   ico: '🔥', name: '戰意鼓舞', maxLv: 5, dir: '我方攻擊增益', desc: (lv) => `我方全隊攻擊力 +${lv*4}%` },
-    { id: 'iron_wall',     cat: 'buff',   ico: '🛡️', name: '鐵壁守護', maxLv: 5, dir: '我方防禦增益', desc: (lv) => `我方全隊防禦力 +${lv*4}%` },
-    { id: 'wind_step',     cat: 'buff',   ico: '💨', name: '疾風號令', maxLv: 5, dir: '我方速度增益', desc: (lv) => `我方全隊速度 +${lv*4}%（即時充能更快）` },
-    { id: 'life_spring',   cat: 'buff',   ico: '💚', name: '生命共鳴', maxLv: 5, dir: '我方生命回復', desc: (lv) => `我方全隊生命 +${lv*4}%，每2秒額外回血 +${(lv*0.5).toFixed(1)}%` },
-    { id: 'armor_shatter', cat: 'debuff', ico: '💔', name: '破甲威懾', maxLv: 5, dir: '敵方破防減益', desc: (lv) => `開場降低敵方全體防禦力 -${lv*4}%` },
-    { id: 'weaken_roar',   cat: 'debuff', ico: '🔻', name: '威嚇壓制', maxLv: 5, dir: '敵方降攻減益', desc: (lv) => `開場降低敵方全體攻擊力 -${(lv*3.5).toFixed(1)}%` },
-    { id: 'frost_bind',    cat: 'debuff', ico: '🕸️', name: '遲緩結界', maxLv: 5, dir: '敵方減速減益', desc: (lv) => `開場降低敵方全體速度 -${lv*4}%` },
-    { id: 'curse_seal',    cat: 'debuff', ico: '🌑', name: '厄運詛咒', maxLv: 5, dir: '敵方易傷減暴', desc: (lv) => `敵方受傷害 +${lv*4}%，敵方暴擊率 -${lv*2}%` }
+    { id: 'rally_atk',     cat: 'buff',   ico: '🔥', name: '戰意鼓舞', maxLv: 10, dir: '我方攻擊增益', desc: (lv) => `我方全隊攻擊力 +${(lv*0.5).toFixed(1)}%` },
+    { id: 'iron_wall',     cat: 'buff',   ico: '🛡️', name: '鐵壁守護', maxLv: 10, dir: '我方防禦增益', desc: (lv) => `我方全隊防禦力 +${(lv*0.5).toFixed(1)}%` },
+    { id: 'wind_step',     cat: 'buff',   ico: '💨', name: '疾風號令', maxLv: 10, dir: '我方速度增益', desc: (lv) => `我方全隊速度 +${(lv*0.5).toFixed(1)}%` },
+    { id: 'life_spring',   cat: 'buff',   ico: '💚', name: '生命共鳴', maxLv: 10, dir: '我方生命回復', desc: (lv) => `我方全隊生命 +${(lv*0.5).toFixed(1)}%，每2秒回血 +${(lv*0.25).toFixed(2)}%` },
+    { id: 'armor_shatter', cat: 'debuff', ico: '💔', name: '破甲威懾', maxLv: 10, dir: '敵方破防減益', desc: (lv) => `開場降低敵方全體防禦力 -${(lv*0.5).toFixed(1)}%` },
+    { id: 'weaken_roar',   cat: 'debuff', ico: '🔻', name: '威嚇壓制', maxLv: 10, dir: '敵方降攻減益', desc: (lv) => `開場降低敵方全體攻擊力 -${(lv*0.5).toFixed(1)}%` },
+    { id: 'frost_bind',    cat: 'debuff', ico: '🕸️', name: '遲緩結界', maxLv: 10, dir: '敵方減速減益', desc: (lv) => `開場降低敵方全體速度 -${(lv*0.5).toFixed(1)}%` },
+    { id: 'curse_seal',    cat: 'debuff', ico: '🌑', name: '厄運詛咒', maxLv: 10, dir: '敵方易傷減暴', desc: (lv) => `敵方受傷害 +${(lv*0.5).toFixed(1)}%，敵方暴擊率 -${(lv*0.5).toFixed(1)}%` }
   ];
 
   function heroXpNeeded(lv) {
@@ -5659,7 +5741,7 @@ html, body {
   }
 
   function getHeroSkillLv(id) {
-    return Math.min(5, Math.max(0, (state.heroSkills && state.heroSkills[id]) || 0));
+    return Math.min(10, Math.max(0, (state.heroSkills && state.heroSkills[id]) || 0));
   }
 
   function grantHeroXp(amt) {
@@ -5764,9 +5846,9 @@ html, body {
     return {
       ballLv: bLv, bikeLv: kLv, scannerLv: sLv,
       ballTier, bikeTier, scanTier,
-      ballCost: { shard: 3 + Math.floor(bLv * 1.5), gold: 200 + bLv * 150 },
-      bikeCost: { shard: 3 + Math.floor(kLv * 1.5), gold: 200 + kLv * 150 },
-      scanCost: { shard: 3 + Math.floor(sLv * 1.5), gold: 200 + sLv * 150 }
+      ballCost: { shard: (3 + Math.floor(bLv * 1.5)) * 2, gold: (200 + bLv * 150) * 2 },
+      bikeCost: { shard: (3 + Math.floor(kLv * 1.5)) * 2, gold: (200 + kLv * 150) * 2 },
+      scanCost: { shard: (3 + Math.floor(sLv * 1.5)) * 2, gold: (200 + sLv * 150) * 2 }
     };
   }
 
@@ -5776,20 +5858,25 @@ html, body {
     const kLv = Math.max(1, hg.bikeLv || 1);
     const sLv = Math.max(1, hg.scannerLv || 1);
 
-    let hpPct = 0.05 + (bLv - 1) * 0.025;
-    let atkPct = 0.05 + (bLv - 1) * 0.020;
+    let hpPct = (0.05 + (bLv - 1) * 0.025) * 0.5;
+    let atkPct = (0.05 + (bLv - 1) * 0.020) * 0.5;
     let defPct = 0;
-    let spdPct = 0.06 + (kLv - 1) * 0.025;
-    let startEn = Math.min(35, 4 + Math.floor(kLv * 1.2));
-    let weaknessBonus = 0.08 + (sLv - 1) * 0.03;
-    let critPct = Math.min(0.25, 0.02 + (sLv - 1) * 0.008);
+    let spdPct = (0.06 + (kLv - 1) * 0.025) * 0.5;
+    let startEn = Math.min(20, Math.floor((4 + Math.floor(kLv * 1.2)) * 0.5));
+    let weaknessBonus = (0.08 + (sLv - 1) * 0.03) * 0.5;
+    let critPct = Math.min(0.15, (0.02 + (sLv - 1) * 0.008) * 0.5);
     let regenPct = 0;
     let skillDmgPct = 0;
-    atkPct += getHeroSkillLv('rally_atk') * 0.04;
-    defPct += getHeroSkillLv('iron_wall') * 0.04;
-    spdPct += getHeroSkillLv('wind_step') * 0.04;
-    hpPct  += getHeroSkillLv('life_spring') * 0.04;
-    regenPct += getHeroSkillLv('life_spring') * 0.005;
+    if (kLv >= 25) {
+      const bm = hg.bikeMount || 'koraidon';
+      if (bm === 'koraidon') { atkPct += 0.06; spdPct += 0.04; }
+      else { skillDmgPct += 0.08; critPct += 0.04; }
+    }
+    atkPct += getHeroSkillLv('rally_atk') * 0.005;
+    defPct += getHeroSkillLv('iron_wall') * 0.005;
+    spdPct += getHeroSkillLv('wind_step') * 0.005;
+    hpPct  += getHeroSkillLv('life_spring') * 0.005;
+    regenPct += getHeroSkillLv('life_spring') * 0.0025;
     const gLv = state.guild && state.guild.id ? Math.min(10, Math.max(1, Number(state.guild.lv || 1))) : 0;
     if (gLv > 0) {
       const gAura = gLv * 0.02;
@@ -5806,21 +5893,22 @@ html, body {
     eqIds.forEach(gid => {
       const g = EIGHT_GYMS.find(x => x.id === gid);
       if (!g) return;
-      if (g.stat === 'hpPct') hpPct += g.val;
-      else if (g.stat === 'atkPct') atkPct += g.val;
-      else if (g.stat === 'defPct') defPct += g.val;
-      else if (g.stat === 'spdPct') spdPct += g.val;
-      else if (g.stat === 'regen') regenPct += g.val;
-      else if (g.stat === 'crit') critPct += g.val;
-      else if (g.stat === 'skillDmg') skillDmgPct += g.val;
-      else if (g.stat === 'allPct') { hpPct += g.val; atkPct += g.val; defPct += g.val; spdPct += g.val; }
+      const gv = g.val * 0.5;
+      if (g.stat === 'hpPct') hpPct += gv;
+      else if (g.stat === 'atkPct') atkPct += gv;
+      else if (g.stat === 'defPct') defPct += gv;
+      else if (g.stat === 'spdPct') spdPct += gv;
+      else if (g.stat === 'regen') regenPct += gv;
+      else if (g.stat === 'crit') critPct += gv;
+      else if (g.stat === 'skillDmg') skillDmgPct += gv;
+      else if (g.stat === 'allPct') { hpPct += gv; atkPct += gv; defPct += gv; spdPct += gv; }
     });
 
     const all8 = eqIds.length >= 8;
     if (all8) {
-      hpPct += 0.25; atkPct += 0.25; defPct += 0.25; spdPct += 0.25;
-      skillDmgPct += 0.20;
-      startEn += 20;
+      hpPct += 0.125; atkPct += 0.125; defPct += 0.125; spdPct += 0.125;
+      skillDmgPct += 0.10;
+      startEn += 10;
     }
 
     return {
@@ -5859,14 +5947,14 @@ html, body {
   function computePokeStats(poke) {
     const sp = POKEDEX[poke.species];
     const effLv = getEffectiveLevel(poke);
-    const lvScale = Math.pow(1.12, Math.max(0, effLv - 1));
+    const lvScale = Math.pow(1.065, Math.max(0, effLv - 1));
     const evoStg = poke.evoStage || 1;
-    const evoMult = evoStg >= 3 ? (1.30 * 1.40) : evoStg === 2 ? 1.30 : 1.0;
+    const evoMult = evoStg >= 3 ? (1.18 * 1.22) : evoStg === 2 ? 1.18 : 1.0;
     const rarMult = sp.rarity === 'UR' ? 1.28 : sp.rarity === 'SSR' ? 1.14 : sp.rarity === 'SR' ? 1.04 : 0.96;
     const dexMult = 1 + getDexBonusPct();
     const techMult = 1 + getTechBonusForTypes(sp.types);
     const shinyMult = (poke.shiny || sp.shiny) ? 1.08 : 1.0;
-    const teraMult = (poke.teraType ? 1.35 : 1.0) * shinyMult;
+    const teraMult = (poke.teraType ? 1.20 : 1.0) * shinyMult;
     const awakenMult = (1 + (poke.awakenLv || 0) * 0.12) * teraMult;
     const tr = state.training || { atk:0, hp:0, def:0 };
     const starMult = 1 + (poke.stars || 0) * 0.08;
@@ -5886,10 +5974,10 @@ html, body {
     const eqCard = getEquippedCardSpec(poke);
     const bondTot = evaluateBonds().totals;
     const hgBon = getHeroGearBonuses();
-    let bHp = hgBon.hpPct + (eqCard ? (eqCard.hpPct || 0) : 0),
-        bAtk = hgBon.atkPct + (eqCard ? (eqCard.atkPct || 0) : 0),
-        bDef = hgBon.defPct + (eqCard ? (eqCard.defPct || 0) : 0),
-        bSpd = hgBon.spdPct + (eqCard ? (eqCard.spdPct || 0) : 0);
+    let bHp = hgBon.hpPct + (eqCard ? (eqCard.hpPct || 0) * 0.5 : 0),
+        bAtk = hgBon.atkPct + (eqCard ? (eqCard.atkPct || 0) * 0.5 : 0),
+        bDef = hgBon.defPct + (eqCard ? (eqCard.defPct || 0) * 0.5 : 0),
+        bSpd = hgBon.spdPct + (eqCard ? (eqCard.spdPct || 0) * 0.5 : 0);
     const teamIdx = (state.team || []).indexOf(poke.uid);
     if (teamIdx !== -1) {
       const posBon = getSlotPositionBonus(isFrontSlot(teamIdx));
@@ -5902,9 +5990,9 @@ html, body {
       if (e4.stat === 'atkDef') { bAtk += e4.val; bDef += e4.val; }
       if (e4.stat === 'allPct') { bHp += e4.val; bAtk += e4.val; bDef += e4.val; bSpd += e4.val; }
     });
-    let hp = Math.round(sp.hp * totalMult * (1 + (tr.hp || 0) * 0.05 + pHp + (hero.hpPct || 0) + bHp + vipStat + bondTot.hpPct));
-    let atk = Math.round(sp.atk * totalMult * (1 + (tr.atk || 0) * 0.04 + pAtk + (hero.atkPct || 0) + bAtk + vipStat + bondTot.atkPct));
-    let def = Math.round(sp.def * totalMult * (1 + (tr.def || 0) * 0.04 + pDef + (hero.defPct || 0) + bDef + vipStat + bondTot.defPct));
+    let hp = Math.round(sp.hp * totalMult * (1 + Math.min(50, tr.hp || 0) * 0.004 + pHp + (hero.hpPct || 0) + bHp + vipStat + bondTot.hpPct));
+    let atk = Math.round(sp.atk * totalMult * (1 + Math.min(50, tr.atk || 0) * 0.004 + pAtk + (hero.atkPct || 0) + bAtk + vipStat + bondTot.atkPct));
+    let def = Math.round(sp.def * totalMult * (1 + Math.min(50, tr.def || 0) * 0.004 + pDef + (hero.defPct || 0) + bDef + vipStat + bondTot.defPct));
     let spd = Math.round(sp.spd * (1 + (effLv - 1) * 0.01 + (poke.stars || 0) * 0.02 + pSpd + (hero.spdPct || 0) + bSpd + bondTot.spdPct));
 
     // Equipped Held Items
@@ -6170,10 +6258,10 @@ html, body {
     return {
       secs,
       mins,
-      gold: Math.floor(effMins * rate.gold * (1 + (getTrainer().goldMult || 0) + (getVipInfo().cur.afkPct || 0))),
-      candy: Math.floor(effMins * rate.candy),
-      fp: Math.floor(effMins * rate.fp),
-      evoStone: Math.floor((effMins / 20) * (1 + state.stage * 0.12)),
+      gold: Math.floor(effMins * rate.gold * 0.25 * (1 + (getTrainer().goldMult || 0) + (getVipInfo().cur.afkPct || 0))),
+      candy: Math.floor(effMins * rate.candy * 0.25),
+      fp: Math.floor(effMins * rate.fp * 0.25),
+      evoStone: Math.floor((effMins / 20) * (1 + state.stage * 0.12) * 0.25),
       itemDrop: effMins >= 30 ? ITEM_CATALOG[Math.floor(Math.random() * ITEM_CATALOG.length)] : null
     };
   }
@@ -6307,6 +6395,8 @@ html, body {
     if (window._clearStripTimer) { clearInterval(window._clearStripTimer); window._clearStripTimer = null; }
     const cs = document.getElementById('arena-clear-strip');
     if (cs) cs.style.display = 'none';
+    const dp = document.getElementById('arena-dps-panel');
+    if (dp) dp.style.display = 'none';
     const pBar = document.getElementById('pvp-manual-bar');
     if (pBar) pBar.classList.remove('show');
     updateBattleControlButtons();
@@ -6371,7 +6461,9 @@ html, body {
         onHitStatus: { burn: pBurnHit + (bTot.burnHit || 0), paralyze: pParaHit, freeze: pFreezeHit, poison: pPoisonHit },
         side: 'player',
         slot: slotIdx,
+        zone: getFighterRowZone(slotIdx),
         front: isFrontSlot(slotIdx, state.team.length),
+        stars: poke.stars || 0,
         uid: poke.uid,
         species: poke.species,
         name: sp.name,
@@ -6434,7 +6526,8 @@ html, body {
       enemies.push({
         side: 'enemy',
         slot: i,
-        front: isMainBoss ? true : (isSixMode ? i < 3 : i < 2),
+        zone: isMainBoss ? 'front' : (i < 2 ? 'front' : (i < 4 ? 'mid' : 'back')),
+        front: isMainBoss ? true : (i < 2),
         isBoss: isMainBoss,
         species: spId,
         name: (isMainBoss ? '👑 BOSS ' : '') + sp.name,
@@ -6476,7 +6569,7 @@ html, body {
       div.id = `f-${f.side}-${f.slot}`;
       const hpPct = Math.max(0, Math.min(100, (f.hp / f.maxHp) * 100));
       const morphCls = (f.evoStage >= 3) ? 'stage3-morph' : (f.evoStage === 2 ? 'stage2-morph' : '');
-      const aura = [morphCls, (f.teraType || f.transformed) ? (f.awaken && f.awaken.type === 'Mega' && !f.teraType ? 'mega-aura' : 'tera-aura') : ''].filter(Boolean).join(' ');
+      const aura = [morphCls, getStarAuraClass(f.stars), (f.teraType || f.transformed) ? (f.awaken && f.awaken.type === 'Mega' && !f.teraType ? 'mega-aura' : 'tera-aura') : ''].filter(Boolean).join(' ');
       const mcCol = (TYPES[f.types[0]] || { color:'#f6d365' }).color;
       const shPct = Math.max(0, Math.min(100, ((f.shield || 0) / f.maxHp) * 100));
       div.innerHTML = `
@@ -6519,8 +6612,18 @@ html, body {
       return div;
     };
 
-    pList.forEach(f => (f.front ? pFront : pBack).appendChild(makeCard(f)));
-    eList.forEach(f => (f.front ? eFront : eBack).appendChild(makeCard(f)));
+    const pMid = document.getElementById('p-mid');
+    const eMid = document.getElementById('e-mid');
+    if (pMid) pMid.innerHTML = '';
+    if (eMid) eMid.innerHTML = '';
+    pList.forEach(f => {
+      const z = f.zone || (f.front ? 'front' : 'back');
+      (z === 'front' ? pFront : (z === 'mid' && pMid ? pMid : pBack)).appendChild(makeCard(f));
+    });
+    eList.forEach(f => {
+      const z = f.zone || (f.front ? 'front' : 'back');
+      (z === 'front' ? eFront : (z === 'mid' && eMid ? eMid : eBack)).appendChild(makeCard(f));
+    });
 
     const heroSlot = document.getElementById('player-hero-slot');
     if (heroSlot) {
@@ -6530,7 +6633,12 @@ html, body {
       heroSlot.innerHTML = `
         <div class="hero-col ${hgBon.all8 ? 'full-badges' : ''}" id="battle-hero-card" title="點擊開啟主角裝備欄">
           <span class="hero-role-tag">${hgBon.all8 ? '🏆8徽章共鳴' : '主角出戰'}</span>
-          ${getTrainerSpriteHtml(tr.id, 52)}
+          <div style="display:flex;align-items:center;justify-content:center;gap:2px;">
+            ${getTrainerSpriteHtml(tr.id, 48)}
+            ${(hgMeta.bikeLv >= 25 && state.heroGear && state.heroGear.bikeMode)
+              ? `<div style="width:32px;height:32px;overflow:hidden;display:flex;align-items:center;justify-content:center;" title="${state.heroGear.bikeMode==='scarlet'?'朱之疾馳(故勒頓)':'紫之閃電(密勒頓)'}">${getSpriteHtml(state.heroGear.bikeMode==='scarlet'?'koraidon':'miraidon')}</div>`
+              : ''}
+          </div>
           <div class="npc-name">${tr.name}</div>
           <div class="hero-gear-mini">${hgMeta.ballTier.ico}${hgMeta.ballLv} 🚲${hgMeta.bikeLv} 🔍${hgMeta.scannerLv}<br>🏅${hgBon.equippedBadges.length}/8</div>
         </div>
@@ -7294,12 +7402,12 @@ html, body {
       const cuLv = getHeroSkillLv('curse_seal');
       if (shLv || wkLv || frLv || cuLv) {
         eList.forEach(e => {
-          if (shLv) e.def = Math.max(5, Math.round(e.def * (1 - shLv * 0.04)));
-          if (wkLv) e.atk = Math.max(10, Math.round(e.atk * (1 - wkLv * 0.035)));
-          if (frLv) e.spd = Math.max(15, Math.round(e.spd * (1 - frLv * 0.04)));
+          if (shLv) e.def = Math.max(5, Math.round(e.def * (1 - shLv * 0.005)));
+          if (wkLv) e.atk = Math.max(10, Math.round(e.atk * (1 - wkLv * 0.005)));
+          if (frLv) e.spd = Math.max(15, Math.round(e.spd * (1 - frLv * 0.005)));
           if (cuLv) {
-            e.crit = Math.max(0.01, (e.crit || 0.05) - cuLv * 0.02);
-            e.heroCurseMult = 1 + cuLv * 0.04;
+            e.crit = Math.max(0.01, (e.crit || 0.05) - cuLv * 0.005);
+            e.heroCurseMult = 1 + cuLv * 0.005;
           }
         });
       }
@@ -7352,7 +7460,7 @@ html, body {
       elapsedMs: 0,
       lastDotMs: 0,
       lastHeroMs: 0,
-      maxBattleMs: (config.maxTurns || 55) * 1450,
+      maxBattleMs: 150000,
       totalDamage: 0,
       combo: 0
     };
@@ -7378,12 +7486,17 @@ html, body {
   }
 
   function runBattleTick() {
-    if (!activeBattle) return;
+    if (!activeBattle || activeBattle.ended) return;
     const { pList, eList, config } = activeBattle;
-    const aliveP = pList.filter(f => f.hp > 0);
-    const aliveE = eList.filter(f => f.hp > 0);
+    pList.concat(eList).forEach(u => {
+      if (!Number.isFinite(u.hp)) u.hp = Math.max(1, Number(u.maxHp) || 100);
+      if (!Number.isFinite(u.maxHp) || u.maxHp <= 0) u.maxHp = Math.max(100, u.hp || 100);
+    });
+    const aliveP = pList.filter(f => Number(f.hp) > 0);
+    const aliveE = eList.filter(f => Number(f.hp) > 0);
 
     if (aliveP.length === 0 || aliveE.length === 0 || activeBattle.elapsedMs >= activeBattle.maxBattleMs) {
+      activeBattle.ended = true;
       const won = aliveE.length === 0 && aliveP.length > 0;
       const dmg = activeBattle.totalDamage;
       const rp = document.getElementById('arena-round-pill');
@@ -7444,9 +7557,9 @@ html, body {
     }
 
     // Protagonist & NPC support items every 4.2s
-    if (activeBattle.elapsedMs - activeBattle.lastHeroMs >= 4200) {
+    if (activeBattle.elapsedMs - activeBattle.lastHeroMs >= 2000) {
       activeBattle.lastHeroMs = activeBattle.elapsedMs;
-      if (Math.random() < 0.14) {
+      if (Math.random() < 0.10) {
         const sk = SUPPORT_ITEM_KEYS[Math.floor(Math.random() * SUPPORT_ITEM_KEYS.length)];
         const pSupLv = (state.heroGear && state.heroGear.supLvs && state.heroGear.supLvs[sk]) || 1;
         const sup = getSupportItemSpec(sk, pSupLv);
@@ -7457,7 +7570,7 @@ html, body {
         playSfx('coin');
         appendBattleLog(`<strong style="color:#38bdf8">${sup.ico} 主角【${getTrainer().name}】丟出 Lv.${sup.lv} ${sup.name}！（全隊${sup.desc}）</strong>`);
       }
-      if (activeBattle.npc && Math.random() < 0.14) {
+      if (activeBattle.npc && Math.random() < 0.10) {
         const nk = SUPPORT_ITEM_KEYS[Math.floor(Math.random() * SUPPORT_ITEM_KEYS.length)];
         const npcLv = activeBattle.npc.isGym ? Math.min(25, 6 + (state.gymsCleared || []).length * 2) : Math.min(25, 1 + Math.floor(((state.currentStage || 1) - 1) / 2));
         const nsup = getSupportItemSpec(nk, npcLv);
@@ -7469,96 +7582,94 @@ html, body {
       }
     }
 
-    // Continuous Real-Time Walking, Burrowing & Backline Protection
+    // Continuous Real-Time Movement to Actual Target Coordinates + Support Weather Flip + Live DPS
     const walkDt = dtGame / 1000;
-    const enemyInPlayerBack = aliveE.find(e => e.hp > 0 && Math.abs(e.posX || 0) >= 52);
-    const playerInEnemyBack = aliveP.find(p => p.hp > 0 && Math.abs(p.posX || 0) >= 52);
+    const bfEl = document.getElementById('battlefield');
+    const enemyInPlayerBack = aliveE.find(e => e.hp > 0 && Math.abs(e.posX || 0) >= 68);
+    const playerInEnemyBack = aliveP.find(p => p.hp > 0 && Math.abs(p.posX || 0) >= 68);
 
     aliveP.concat(aliveE).forEach(u => {
       if (u.hp <= 0) return;
       if (!u.statuses) u.statuses = {};
       if (u.statuses.stun > 0 || u.frozenTurns > 0) {
-        u.isWalking = false;
-        u.isBurrowing = false;
-        return;
+        u.isWalking = false; u.isBurrowing = false; return;
       }
       const dir = u.side === 'player' ? 1 : -1;
       const foes = u.side === 'player' ? aliveE : aliveP;
       const allies = u.side === 'player' ? aliveP : aliveE;
       if (foes.length === 0) { u.isWalking = false; u.isBurrowing = false; return; }
 
-      const aiRole = getTacticalAiRole(u);
+      const tCls = getTacticalClass(u.species).id;
+      const aiRole = DIG_DIVER_SET.has(u.species) ? 'dig' : (tCls === 'assassin' ? 'fly' : (tCls === 'tank' ? 'guardian' : tCls));
       const backThreat = u.side === 'player' ? enemyInPlayerBack : playerInEnemyBack;
       const hasBackAllies = allies.some(a => !a.front && a.hp > 0 && a !== u);
 
+      let desiredX = u.posX || 0;
+      let desiredY = u.posY || 0;
+      let moveTarget = null;
+
       if (aiRole === 'guardian' && backThreat && hasBackAllies) {
-        // 飛回己方後排保護隊友！
         if (!u._protectingBack) {
           u._protectingBack = true;
-          spawnFloatingText(u, '🛡️ 飛護後排!', 'shield');
+          spawnFloatingText(u, '🛡️ 飛護中後排!', 'shield');
           allies.filter(a => !a.front && a.hp > 0).forEach(ba => {
-            ba.shield = Math.max(ba.shield || 0, Math.round(ba.maxHp * 0.14));
+            ba.shield = Math.max(ba.shield || 0, Math.round(ba.maxHp * 0.12));
             updateFighterBars(ba);
           });
         }
-        const targetX = -dir * 26;
-        const targetY = (backThreat.posY || 0);
-        const curX = u.posX || 0;
-        const curY = u.posY || 0;
-        u.posX = curX + Math.max(-32, Math.min(32, (targetX - curX) * 3.0)) * walkDt;
-        u.posY = curY + Math.max(-24, Math.min(24, (targetY - curY) * 3.0)) * walkDt;
-        u.isWalking = Math.abs(targetX - curX) > 4 || Math.abs(targetY - curY) > 4;
-        u.isBurrowing = false;
+        moveTarget = backThreat;
       } else if (aiRole === 'dig' || aiRole === 'fly') {
         u._protectingBack = false;
-        const hasBackFoes = foes.some(f => !f.front);
-        const desiredList = hasBackFoes ? foes.filter(f => !f.front) : (foes.some(f => f.front) ? foes.filter(f => f.front) : foes);
-        const tgt = desiredList[Math.min(desiredList.length - 1, (u.slot || 0) % desiredList.length)];
-        const targetX = dir * (hasBackFoes ? 82 : 56);
-        const laneDiffY = ((tgt ? (tgt.slot % 3) : 1) - ((u.slot || 0) % 3)) * 16;
-        const curX = u.posX || 0;
-        const curY = u.posY || 0;
-        const spdFactor = aiRole === 'dig' ? 2.4 : 2.1;
-        u.posX = curX + Math.max(-28, Math.min(28, (targetX - curX) * spdFactor)) * walkDt;
-        u.posY = curY + Math.max(-20, Math.min(20, (laneDiffY - curY) * 2.4)) * walkDt;
-        u.isWalking = Math.abs(targetX - curX) > 4 || Math.abs(laneDiffY - curY) > 4;
+        const backFoes = foes.filter(f => f.zone === 'back' || f.zone === 'mid' || !f.front);
+        const pool = backFoes.length > 0 ? backFoes : foes;
+        moveTarget = pool[(u.slot || 0) % pool.length];
+      } else if (u.front || u.zone === 'mid') {
+        u._protectingBack = false;
+        const frontFoes = foes.filter(f => f.front);
+        const pool = frontFoes.length > 0 ? frontFoes : foes;
+        moveTarget = pool[(u.slot || 0) % pool.length];
+      }
+
+      const uEl = document.getElementById(`f-${u.side}-${u.slot}`);
+      if (moveTarget && uEl && bfEl) {
+        const tEl = document.getElementById(`f-${moveTarget.side}-${moveTarget.slot}`);
+        if (tEl) {
+          const ur = uEl.getBoundingClientRect();
+          const tr = tEl.getBoundingClientRect();
+          const curHomeX = ur.left - (u.posX || 0);
+          const curHomeY = ur.top - (u.posY || 0);
+          const stopDist = (aiRole === 'fly' || aiRole === 'dig' || u.front) ? 34 : 76;
+          desiredX = (tr.left - curHomeX) - dir * stopDist;
+          desiredY = (tr.top - curHomeY);
+          const maxReach = (aiRole === 'fly' || aiRole === 'dig') ? 190 : 120;
+          desiredX = Math.max(-maxReach, Math.min(maxReach, desiredX));
+          desiredY = Math.max(-55, Math.min(55, desiredY));
+        }
+        const spdF = (aiRole === 'fly' || aiRole === 'dig') ? 3.2 : 2.3;
+        u.posX = (u.posX || 0) + (desiredX - (u.posX || 0)) * Math.min(1, walkDt * spdF);
+        u.posY = (u.posY || 0) + (desiredY - (u.posY || 0)) * Math.min(1, walkDt * spdF);
+        u.isWalking = Math.abs(desiredX - (u.posX || 0)) > 4 || Math.abs(desiredY - (u.posY || 0)) > 4;
         if (aiRole === 'dig') {
-          const nowBurrow = Math.abs(targetX - curX) > 18;
-          if (nowBurrow && !u._digNotified) {
-            u._digNotified = true;
-            spawnFloatingText(u, '🕳️ 鑽地潛行!', 'status');
-          } else if (!nowBurrow && u.isBurrowing) {
-            spawnFloatingText(u, '💥 破土突襲!', 'status');
-          }
+          const nowBurrow = Math.abs(desiredX - (u.posX || 0)) > 22;
+          if (nowBurrow && !u._digNotified) { u._digNotified = true; spawnFloatingText(u, '🕳️ 鑽地潛行!', 'status'); }
+          else if (!nowBurrow && u.isBurrowing) { spawnFloatingText(u, '💥 破土突襲!', 'status'); }
           u.isBurrowing = nowBurrow;
         } else {
           u.isBurrowing = false;
         }
-      } else if (u.front) {
-        u._protectingBack = false;
-        u.isBurrowing = false;
-        const desiredList = foes.some(f => f.front) ? foes.filter(f => f.front) : foes;
-        const tgt = desiredList[Math.min(desiredList.length - 1, (u.slot || 0) % desiredList.length)];
-        const targetX = dir * 54;
-        const laneDiffY = ((tgt ? (tgt.slot % 3) : 1) - ((u.slot || 0) % 3)) * 16;
-        const curX = u.posX || 0;
-        const curY = u.posY || 0;
-        u.posX = curX + Math.max(-24, Math.min(24, (targetX - curX) * 1.9)) * walkDt;
-        u.posY = curY + Math.max(-18, Math.min(18, (laneDiffY - curY) * 2.2)) * walkDt;
-        u.isWalking = Math.abs(targetX - curX) > 3 || Math.abs(laneDiffY - curY) > 3;
       } else {
+        // 後排／輔助：靈活上下走位風箏
         u._protectingBack = false;
         u.isBurrowing = false;
-        u.kitePhase = (u.kitePhase || 0) + walkDt * (1.8 + (u.spd || 100) * 0.006);
-        const enemyClose = foes.some(f => Math.abs(f.posX || 0) > 35);
-        const targetX = enemyClose ? (-dir * 12) : (dir * 6);
-        const targetY = Math.sin(u.kitePhase) * 12;
+        u.kitePhase = (u.kitePhase || 0) + walkDt * (1.9 + (u.spd || 100) * 0.005);
+        const enemyClose = foes.some(f => Math.abs(f.posX || 0) > 65);
+        const targetX = enemyClose ? (-dir * 14) : (dir * 6);
+        const targetY = Math.sin(u.kitePhase) * 14;
         u.posX = (u.posX || 0) + (targetX - (u.posX || 0)) * Math.min(1, walkDt * 3.0);
         u.posY = (u.posY || 0) + (targetY - (u.posY || 0)) * Math.min(1, walkDt * 3.5);
         u.isWalking = true;
       }
 
-      const uEl = document.getElementById(`f-${u.side}-${u.slot}`);
       if (uEl) {
         uEl.style.left = `${Math.round(u.posX || 0)}px`;
         uEl.style.top = `${Math.round(u.posY || 0)}px`;
@@ -7566,6 +7677,17 @@ html, body {
         uEl.classList.toggle('burrowing', !!u.isBurrowing);
       }
     });
+
+    // Update Top-Right Live DPS Panel
+    const dpsPanel = document.getElementById('arena-dps-panel');
+    if (dpsPanel && activeBattle) {
+      const secs = Math.max(1, activeBattle.elapsedMs / 1000);
+      const totDps = Math.round((activeBattle.totalDamage || 0) / secs);
+      const top3 = [...pList].sort((a, b) => (b.dmgDealt || 0) - (a.dmgDealt || 0)).slice(0, 3);
+      dpsPanel.style.display = 'block';
+      dpsPanel.innerHTML = `<div style="font-weight:900;color:#fde047;margin-bottom:2px;">📊 團隊 DPS：${fmtNum(totDps)}/s</div>` +
+        top3.map(u => `<div style="display:flex;justify-content:space-between;gap:6px;font-size:9px;color:#cbd5e1;"><span>${escHtml(u.name.slice(0,5))}</span><span style="color:#7dd3fc;">${fmtNum(Math.round((u.dmgDealt||0)/secs))}/s</span></div>`).join('');
+    }
 
     // Advance ALL alive units' real-time action gauges simultaneously
     const allAlive = aliveP.concat(aliveE);
@@ -7824,6 +7946,7 @@ html, body {
 
         target.hp = Math.max(0, target.hp - finalDmg);
         totalHitDmg += finalDmg;
+        actor.dmgDealt = (actor.dmgDealt || 0) + finalDmg;
         if (actor.side === 'player') activeBattle.totalDamage += (finalDmg + absorbed);
         target.en = Math.min(100, target.en + 18);
 
@@ -7917,6 +8040,17 @@ html, body {
       const hitCountNote = targetList.length > 1 ? `（波及 ${targetList.length} 體）` : '';
       appendBattleLog(`${actor.side==='player'?'🔵':'🔴'} ${actor.name} 使出 ${moveLabel}${hitCountNote}，共造成 <strong>${totalHitDmg}</strong> 傷害`);
 
+      // 輔助類使用技能時可強制改變戰場天氣／場地為我方優勢！
+      if (powerLevel === 'ult' && getTacticalClass(actor.species).id === 'support' && activeBattle) {
+        const favored = WEATHER_FIELDS.find(w => w.types && actor.types && w.types.some(t => actor.types.includes(t)));
+        if (favored && (!activeBattle.weather || activeBattle.weather.id !== favored.id)) {
+          activeBattle.weather = favored;
+          const wp = document.getElementById('arena-weather-pill');
+          if (wp) wp.textContent = `${favored.ico} ${favored.name}（輔助改天！）`;
+          spawnFloatingText(actor, `${favored.ico} 改變場地!`, 'heal');
+          appendBattleLog(`<strong style="color:#34d399">✨ 輔助精靈【${actor.name}】強制將場地改變為【${favored.name}】！</strong>`);
+        }
+      }
       const healRatio = (chosenActive && chosenActive.heal) || (powerLevel === 'ult' ? actor.heal : 0) || 0;
       if (healRatio > 0) {
         const lowest = [...allies].sort((a,b) => (a.hp/a.maxHp) - (b.hp/b.maxHp))[0];
@@ -8615,9 +8749,9 @@ html, body {
               return `
                 <div class="poke-card rarity-${sp.rarity} ${inTeamIdx!==-1?'in-team':''}" data-inspect="${p.uid}">
                   ${cardCornerMedallionsHtml(p.species, 'Lv.' + st.effLv, synced, p.stars || 0)}
-                  ${inTeamIdx!==-1 ? `<span class="team-tag">${isFrontSlot(inTeamIdx, state.team.length)?'前排':'後排'}</span>` : ''}
+                  ${inTeamIdx!==-1 ? `<span class="team-tag">${getFighterRowZone(inTeamIdx)==='front'?'前排':getFighterRowZone(inTeamIdx)==='mid'?'中排':'後排'}</span>` : ''}
                   ${canEvo ? `<span class="evo-dot">可進化</span>` : ''}
-                  <div class="sprite-wrap">${getSpriteHtml(p.species, { shiny: !!p.shiny, extraClass: p.awakenLv>0 ? (sp.awaken && sp.awaken.type==='Mega'?'mega-aura':'tera-aura') : '' })}</div>
+                  <div class="sprite-wrap ${getStarAuraClass(p.stars || 0)}">${getSpriteHtml(p.species, { shiny: !!p.shiny, extraClass: p.awakenLv>0 ? (sp.awaken && sp.awaken.type==='Mega'?'mega-aura':'tera-aura') : '' })}</div>
                   <div class="p-name">${(p.shiny && !sp.shiny) ? '✨' : ''}${sp.name}</div>
                   <div><span class="rarity-badge rb-${sp.rarity}">${sp.rarity}</span></div>
                   <div class="p-sub" style="font-family:var(--font-display);color:var(--gold-bright);font-weight:700;">${st.power.toLocaleString()}</div>
@@ -8683,6 +8817,15 @@ html, body {
             </div>
           </div>
 
+          ${meta.bikeLv >= 25 ? `
+            <div style="padding:10px;border-radius:11px;background:rgba(15,23,42,0.82);border:1.5px solid #f472b6;margin-bottom:10px;">
+              <div style="font-weight:900;font-size:12.5px;color:#fbcfe8;margin-bottom:6px;">🏍️ 朱紫神獸電單車形態選擇（單車 Lv.25+ 已覺醒！顯示於戰場主角旁）</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="btn ${(hg.bikeMount||'koraidon')==='koraidon'?'btn-red':''} btn-sm" data-pick-mount="koraidon">🔥 故勒頓【朱之疾馳】（攻擊+6%・速度+4%）</button>
+                <button class="btn ${hg.bikeMount==='miraidon'?'btn-cyan':''} btn-sm" data-pick-mount="miraidon">⚡ 密勒頓【紫之閃電】（技傷+8%・暴擊+4%）</button>
+              </div>
+            </div>
+          ` : `<div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">💡 將單車升至 Lv.25 可解鎖【朱之疾馳（故勒頓）／紫之閃電（密勒頓）】騎乘切換！</div>`}
           <div class="hero-gear-grid">
             ${gadgets.map(g => {
               const ownedShards = state.res[g.shardKey] || 0;
@@ -8819,6 +8962,14 @@ html, body {
         });
       });
 
+      wrap.querySelectorAll('[data-pick-mount]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.heroGear.bikeMount = btn.dataset.pickMount;
+          saveState(); playSfx('evo');
+          toast(btn.dataset.pickMount === 'koraidon' ? '🔥 已切換騎乘：故勒頓【朱之疾馳】！' : '⚡ 已切換騎乘：密勒頓【紫之閃電】！');
+          renderAll();
+        });
+      });
       document.getElementById('btn-open-hero-skills')?.addEventListener('click', openHeroSkillModal);
       wrap.querySelectorAll('[data-up-gadget]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -9144,14 +9295,7 @@ html, body {
                 </div>
               `;
             }).join('')}
-            <div class="tech-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>🧪 戰鬥好傷藥</strong>
-                <span style="color:#4ade80;font-weight:900;">持有 ${state.res.potion || 0}</span>
-              </div>
-              <div style="font-size:10px;color:var(--text-sub);margin:4px 0;">戰鬥中隨時使用，回復全隊 40% 生命</div>
-              <button class="btn btn-green btn-sm" style="width:100%;" id="btn-buy-potion">購買藥水（400 🪙）</button>
-            </div>
+
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
             <div style="font-size:12px;font-weight:900;color:#fef08a;">💎 持有屬性進化石（高階進化／屬性突破用）</div>
@@ -9170,6 +9314,7 @@ html, body {
         btn.addEventListener('click', () => {
           const k = btn.dataset.trainStat;
           const lv = (state.training && state.training[k]) || 0;
+          if (lv >= 50) { toast('金幣強化已達上限 Lv.50！'); return; }
           const cost = Math.round(300 * Math.pow(1.25, lv));
           if (state.res.gold < cost) { toast(`金幣不足（需要 ${cost.toLocaleString()} 🪙）！`); return; }
           state.res.gold -= cost;
@@ -9181,15 +9326,7 @@ html, body {
         });
       });
       document.getElementById('btn-train-item-guide')?.addEventListener('click', () => openItemGuideModal(''));
-      document.getElementById('btn-buy-potion').addEventListener('click', () => {
-        if (state.res.gold < 400) { toast('金幣不足（需要 400 🪙）！'); return; }
-        state.res.gold -= 400;
-        state.res.potion = (state.res.potion || 0) + 1;
-        saveState();
-        playSfx('coin');
-        toast('🧪 成功購買 1 瓶戰鬥好傷藥！');
-        renderAll();
-      });
+      
     }
   }
 
@@ -10049,7 +10186,7 @@ html, body {
     if (state.res.gems < cost) { toast(`鑽石不足（需要 ${cost.toLocaleString()} 💎）！`); return; }
     state.res.gems -= cost;
     const allowedTypes = ELEM_GACHA_MAP[selectedElemGacha] || ['fire'];
-    const pool = ALL_SPECIES_KEYS.filter(k => !POKEDEX[k].shiny && !BOSS_ONLY_UR_IDS.includes(k) && POKEDEX[k].types.some(t => allowedTypes.includes(t)));
+    const pool = ALL_SPECIES_KEYS.filter(k => !POKEDEX[k].shiny && !BOSS_ONLY_UR_IDS.includes(k) && !VIP_ONLY_IDS.includes(k) && POKEDEX[k].types.some(t => allowedTypes.includes(t)));
     const poolUR = pool.filter(k => POKEDEX[k].rarity === 'UR');
     const poolSSR = pool.filter(k => POKEDEX[k].rarity === 'SSR');
     const poolSR = pool.filter(k => POKEDEX[k].rarity === 'SR');
@@ -10608,7 +10745,7 @@ html, body {
           const g = EIGHT_GYMS.find(x => x.id === btn.dataset.fightGym);
           if (!g) return;
           const tier = (state.gymsCleared || []).length + 1;
-          const sc = +(2.35 * Math.pow(1.35, tier - 1)).toFixed(2);
+          const sc = +(3.40 * Math.pow(1.42, tier - 1)).toFixed(2);
           const enemies = g.team.map((spId, i) => {
             const sp = POKEDEX[spId] || POKEDEX.pikachu;
             const isAce = i === 0;
@@ -10616,8 +10753,8 @@ html, body {
               side:'enemy', slot:i, front:i<2, isBoss:isAce, species:spId,
               name:(isAce?'🏅 ':'') + sp.name, types:sp.types, skill:sp.skill, heal:sp.heal||0,
               awaken:isAce?sp.awaken:null, transformed:false, spriteOverride:null,
-              maxHp:Math.round(sp.hp * sc * (isAce?1.95:1.2)), hp:Math.round(sp.hp * sc * (isAce?1.95:1.2)),
-              atk:Math.round(sp.atk * sc * (isAce?1.18:1.0)), def:Math.round(sp.def * sc * 1.0),
+              maxHp:Math.round(sp.hp * sc * (isAce?2.45:1.45)), hp:Math.round(sp.hp * sc * (isAce?2.45:1.45)),
+              atk:Math.round(sp.atk * sc * (isAce?1.35:1.15)), def:Math.round(sp.def * sc * 1.25),
               spd:sp.spd, en:isAce?30:0, crit:0.10, lifesteal:0, frozenTurns:0, shield:0, buffTurns:0, statuses:{}, cds:{1:0,2:0,3:0}, relics:[]
             };
           });
@@ -10716,7 +10853,7 @@ html, body {
       const stKey = state.matStoneChoice || 'fire';
       const stInfo = ELEM_STONES[stKey] || ELEM_STONES.fire;
       const tier = state.matTier || 1; // 1..4
-      const tierMults = [1.0, 1.8, 3.0, 4.8];
+      const tierMults = [1.45, 2.6, 4.4, 7.0];
       const rewMults  = [1.0, 1.7, 2.6, 3.8];
       const tScale = tierMults[tier - 1];
       const rScale = rewMults[tier - 1];
@@ -11271,7 +11408,7 @@ html, body {
         const bossFighter = {
           side:'enemy', slot:0, front:true, isBoss:true, species:boss.id, name:'🌋 '+boss.name,
           types:sp.types, skill:sp.skill, heal:0, awaken:null, transformed:true, spriteOverride:null,
-          maxHp:boss.maxHp, hp:boss.maxHp, atk:Math.round(95 + (state.maxStage||1) * 11), def:52, spd:98, en:0, crit:0.12, lifesteal:0, frozenTurns:0, shield:0, buffTurns:0, statuses:{}, cds:{1:0,2:0,3:0}, relics:[]
+          maxHp:boss.maxHp, hp:boss.maxHp, atk:Math.round((160 + (state.maxStage||1) * 18) * 1.4), def:135, spd:110, en:0, crit:0.12, lifesteal:0, frozenTurns:0, shield:0, buffTurns:0, statuses:{}, cds:{1:0,2:0,3:0}, relics:[]
         };
         startBattle({
           title: `世界 BOSS｜${boss.name}`,
@@ -11306,6 +11443,91 @@ html, body {
           playSfx('coin');
           toast(`🎁 領取團戰里程碑：+${tok} 團戰幣、+${sh} ${sp.name}碎片！`);
           renderDungeon();
+        });
+      });
+    } else if (dungeonSub === 'world_raid') {
+      ensureDailyBoss();
+      const wr = state.worldRaidDaily || { date: new Date().toISOString().slice(0,10), triesLeft: 3, bestDmg: 0, totalDmg: 0 };
+      const todayKey = new Date().toISOString().slice(0,10);
+      if (wr.date !== todayKey) { wr.date = todayKey; wr.triesLeft = 3; wr.bestDmg = 0; wr.totalDmg = 0; }
+      state.worldRaidDaily = wr;
+      const raidSp = POKEDEX.arceus || POKEDEX.rayquaza;
+      wrap.innerHTML = `
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">🌌 全服世界 BOSS｜創世神・阿爾宙斯</div>
+            <span class="rarity-badge rb-UR">今日剩餘挑戰：${wr.triesLeft} / 3</span>
+          </div>
+          <div style="display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(135deg,rgba(88,28,135,0.45),rgba(15,23,42,0.88));border:1.5px solid #c084fc;margin-bottom:10px;flex-wrap:wrap;">
+            <div style="flex-shrink:0;">${getSpriteHtml('arceus')}</div>
+            <div style="flex:1;min-width:210px;">
+              <div style="font-size:15px;font-weight:900;color:#fde68a;">🌌 創世神・阿爾宙斯（世界級首領）</div>
+              <div style="font-size:11.5px;color:#e2e8f0;margin:4px 0;">HP：<strong>50,000,000</strong>｜極高雙防與全場制裁之礫｜全服玩家共同討伐，依傷害排行發放豪華鑽石！</div>
+              <div style="font-size:11px;color:#5eead4;font-weight:800;">
+                我的今日累積傷害：${(wr.totalDmg||0).toLocaleString()} ｜ 單場最高：${(wr.bestDmg||0).toLocaleString()}
+              </div>
+              <div style="font-size:10.5px;color:#cbd5e1;margin-top:3px;">
+                🏆 排行獎勵：第1名 3,000💎｜前3名 1,800💎｜前10名 1,000💎｜參與即送 400💎（每次結算即時發放參與獎）
+              </div>
+            </div>
+            <button class="btn btn-red" id="btn-world-raid-fight" ${wr.triesLeft<=0?'disabled':''}>⚔️ 挑戰世界 BOSS</button>
+          </div>
+          <div style="font-weight:900;font-size:12.5px;color:#fef08a;margin-bottom:6px;">📊 全服世界 BOSS 傷害排行榜（即時連線）</div>
+          <div id="world-raid-rank-list" style="font-size:11.5px;color:#cbd5e1;padding:8px;border-radius:9px;background:rgba(15,23,42,0.7);border:1px solid #334155;">載入排行榜中...</div>
+        </div>
+      `;
+      const rankEl = document.getElementById('world-raid-rank-list');
+      if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+        firebase.database().ref('world_raid/' + todayKey).orderByChild('totalDmg').limitToLast(15).once('value').then(snap => {
+          const rows = [];
+          snap.forEach(c => { rows.push(c.val()); });
+          rows.sort((a,b) => (b.totalDmg||0) - (a.totalDmg||0));
+          if (!rankEl) return;
+          if (rows.length === 0) { rankEl.innerHTML = '暫無玩家挑戰紀錄，快搶先登頂！'; return; }
+          rankEl.innerHTML = rows.map((r, i) => `
+            <div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,0.06);">
+              <span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`} <strong>${r.name || '訓練家'}</strong></span>
+              <span style="color:#facc15;font-weight:900;">${(r.totalDmg||0).toLocaleString()} 傷害</span>
+            </div>
+          `).join('');
+        }).catch(() => { if (rankEl) rankEl.textContent = '目前離線，僅顯示本地傷害紀錄。'; });
+      } else if (rankEl) {
+        rankEl.textContent = `本地紀錄：${state.playerName || '訓練家'} — ${(wr.totalDmg||0).toLocaleString()} 傷害`;
+      }
+      document.getElementById('btn-world-raid-fight').addEventListener('click', () => {
+        if (state.worldRaidDaily.triesLeft <= 0) return;
+        state.worldRaidDaily.triesLeft--;
+        saveState();
+        const bossFighter = {
+          side:'enemy', slot:0, front:true, isBoss:true, species:'arceus', name:'🌌 創世神・阿爾宙斯',
+          types:raidSp.types, skill:raidSp.skill, heal:0, awaken:null, transformed:true, spriteOverride:null,
+          maxHp:50000000, hp:50000000, atk:Math.round((240 + (state.maxStage||1)*25)*1.5), def:220, spd:130,
+          en:30, crit:0.18, lifesteal:0, frozenTurns:0, shield:0, buffTurns:0, statuses:{}, cds:{1:0,2:0,3:0}, relics:[]
+        };
+        startBattle({
+          title: '全服世界 BOSS｜創世神・阿爾宙斯',
+          enemies: [bossFighter],
+          fixedWeather: 'psychic',
+          onFinish: ({ totalDamage }) => {
+            const d = Math.max(0, Math.round(totalDamage || 0));
+            state.worldRaidDaily.totalDmg = (state.worldRaidDaily.totalDmg || 0) + d;
+            if (d > (state.worldRaidDaily.bestDmg || 0)) state.worldRaidDaily.bestDmg = d;
+            const bonusGem = d >= 1000000 ? 1000 : d >= 300000 ? 650 : 400;
+            state.res.gems = (state.res.gems || 0) + bonusGem;
+            saveState();
+            if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+              const key = (state.playerName || 'trainer').replace(/[.#$\[\]\/]/g, '_');
+              firebase.database().ref('world_raid/' + todayKey + '/' + key).set({
+                name: state.playerName || '訓練家',
+                totalDmg: state.worldRaidDaily.totalDmg,
+                bestDmg: state.worldRaidDaily.bestDmg,
+                ts: Date.now()
+              }).catch(()=>{});
+            }
+            playSfx('coin');
+            toast(`🌌 世界 BOSS 結算！造成 ${d.toLocaleString()} 傷害，獲得 +${bonusGem}💎！`);
+            renderAll();
+          }
         });
       });
     } else if (dungeonSub === 'vipboss') {
@@ -11600,7 +11822,7 @@ html, body {
         { id:'uc_koraidon', cat:'shard', name:'故勒頓碎片 ×10',     sp:'koraidon',  cur:'ultraCrystal', cost:110, desc:'集齊 50 碎片召喚 / 突破 UR 故勒頓' },
         { id:'uc_miraidon', cat:'shard', name:'密勒頓碎片 ×10',     sp:'miraidon',  cur:'ultraCrystal', cost:110, desc:'集齊 50 碎片召喚 / 突破 UR 密勒頓' },
         { id:'uc_ogerpon',  cat:'shard', name:'厄鬼椪碎片 ×10',     sp:'ogerpon',   cur:'ultraCrystal', cost:110, desc:'集齊 50 碎片召喚 / 突破 UR 厄鬼椪' },
-        { id:'uc_arceus',   cat:'shard', name:'阿爾宙斯碎片 ×10',   sp:'arceus',    cur:'ultraCrystal', cost:130, desc:'創世神阿爾宙斯召喚 / 突破碎片' },
+        
         { id:'uc_dialga',   cat:'shard', name:'帝牙盧卡碎片 ×10',   sp:'dialga',    cur:'ultraCrystal', cost:115, desc:'神奧時間龍神 UR 碎片' },
         { id:'uc_palkia',   cat:'shard', name:'帕路奇亞碎片 ×10',   sp:'palkia',    cur:'ultraCrystal', cost:115, desc:'神奧空間龍神 UR 碎片' },
         { id:'uc_giratina', cat:'shard', name:'騎拉帝納碎片 ×10',   sp:'giratina',  cur:'mazeCoin',     cost:140, desc:'迷宮幣兌換・反轉世界 UR 碎片' },
@@ -11955,6 +12177,7 @@ html, body {
             <button class="btn btn-sm ${dexOwnFilter==='owned'?'btn-green':''}" id="btn-dex-owned">✅ 已收錄 (${unlockedCnt})</button>
             <button class="btn btn-sm ${dexOwnFilter==='shiny'?'btn-gold':''}" id="btn-dex-shiny">✨ 異色限定 (${SHINY_SPECIES_POOL.length})</button>
             <button class="btn btn-sm ${dexOwnFilter==='all'?'btn-cyan':''}" id="btn-dex-all-own">全部</button>
+            <button class="btn btn-gold btn-sm" id="btn-dex-claim-all">💎 一鍵收圖鑑鑽石</button>
             <input type="text" id="dex-search-inp" value="${dexSearchText}" placeholder="搜尋編號或精靈名..." style="flex:1;min-width:120px;padding:4px 8px;border-radius:8px;border:1.5px solid #334155;background:rgba(12,15,32,0.88);color:#fff;font-size:11px;">
           </div>
           <div class="sub-tabs" style="margin-bottom:6px;">
@@ -11992,6 +12215,16 @@ html, body {
       document.getElementById('btn-dex-owned').addEventListener('click', () => { dexOwnFilter = (dexOwnFilter==='owned'?'all':'owned'); dexPage = 1; renderDexTab(); });
       document.getElementById('btn-dex-shiny').addEventListener('click', () => { dexOwnFilter = (dexOwnFilter==='shiny'?'all':'shiny'); dexPage = 1; renderDexTab(); });
       document.getElementById('btn-dex-all-own').addEventListener('click', () => { dexOwnFilter = 'all'; dexPage = 1; renderDexTab(); });
+      document.getElementById('btn-dex-claim-all').addEventListener('click', () => {
+        const unclaimed = ALL_SPECIES_KEYS.filter(id => !!state.dexUnlocked[id] && !state.dexClaimed[id]);
+        if (unclaimed.length === 0) { toast('目前沒有未領取的圖鑑鑽石！'); return; }
+        unclaimed.forEach(id => { state.dexClaimed[id] = true; });
+        const gain = unclaimed.length * 20;
+        state.res.gems = (state.res.gems || 0) + gain;
+        saveState(); playSfx('coin');
+        toast(`💎 一鍵領取 ${unclaimed.length} 隻圖鑑獎勵，獲得 +${gain.toLocaleString()} 💎！`);
+        renderAll();
+      });
       const sInp = document.getElementById('dex-search-inp');
       sInp.addEventListener('input', (e) => {
         dexSearchText = e.target.value;
@@ -12109,8 +12342,8 @@ html, body {
           <div class="tech-grid">
             ${GYM_TECHS.map(t => {
               const lv = state.gymTech[t.id] || 0;
-              const costBadge = 5 + lv * 4;
-              const costGold = 500 + lv * 400;
+              const costBadge = (5 + lv * 4) * 2;
+              const costGold = (500 + lv * 400) * 2;
               return `
                 <div class="tech-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -12118,7 +12351,7 @@ html, body {
                     <span style="color:var(--poke-cyan);font-weight:800;">Lv.${lv}</span>
                   </div>
                   <div style="font-size:11px;color:var(--text-sub);margin:4px 0;">${t.desc}</div>
-                  <div style="font-size:11px;color:#4ade80;margin-bottom:6px;">目前加成：生命／攻擊／防禦 +${lv*4}%</div>
+                  <div style="font-size:11px;color:#4ade80;margin-bottom:6px;">目前加成：生命／攻擊／防禦 +${(lv*0.5).toFixed(1)}%</div>
                   <button class="btn btn-cyan btn-sm" style="width:100%;" data-up-tech="${t.id}">升級（${costBadge}🏅 / ${costGold}🪙）</button>
                 </div>
               `;
@@ -12130,8 +12363,8 @@ html, body {
         btn.addEventListener('click', () => {
           const tid = btn.dataset.upTech;
           const lv = state.gymTech[tid] || 0;
-          const costBadge = 5 + lv * 4;
-          const costGold = 500 + lv * 400;
+          const costBadge = (5 + lv * 4) * 2;
+          const costGold = (500 + lv * 400) * 2;
           if (state.res.gymBadge < costBadge || state.res.gold < costGold) {
             toast(`道館徽章或金幣不足（需 ${costBadge}🏅 與 ${costGold}🪙）！`);
             return;
@@ -12319,12 +12552,12 @@ html, body {
     const bBon = getSlotPositionBonus(false);
     const titleEl = document.getElementById('adv-form-title');
     if (titleEl) {
-      titleEl.textContent = `🛡️ 出戰陣容（已解放 6 隻｜目前 ${curForm.name}）`;
+      titleEl.textContent = `🛡️ 出戰陣容（已解放 ${maxTeam} 隻｜目前 ${curForm.name}）`;
     }
     const ctrlEl = document.getElementById('adv-formation-controls');
     if (ctrlEl) {
-      const fCostG = 250 + fBon.lv * 180, fCostC = 10 + fBon.lv * 5;
-      const bCostG = 250 + bBon.lv * 180, bCostC = 10 + bBon.lv * 5;
+      const fCostG = (250 + fBon.lv * 180) * 2, fCostC = (10 + fBon.lv * 5) * 2;
+      const bCostG = (250 + bBon.lv * 180) * 2, bCostC = (10 + bBon.lv * 5) * 2;
       ctrlEl.innerHTML = `
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">
           <span style="font-size:10.5px;font-weight:800;color:#cbd5e1;">陣型：</span>
@@ -12365,7 +12598,8 @@ html, body {
       });
     }
     row.innerHTML = state.team.map((uid, idx) => {
-      const roleLbl = isFrontSlot(idx, maxTeam) ? `前排 ${idx+1}` : `後排 ${idx+1}`;
+      const z = getFighterRowZone(idx);
+      const roleLbl = z === 'front' ? `前排 ${idx+1}` : z === 'mid' ? `中排 ${idx+1}` : `後排 ${idx+1}`;
       if (!uid) {
         return `<div class="form-slot" data-form-slot="${idx}"><div class="slot-role">${roleLbl}</div><div style="font-size:18px;color:#475569;">＋</div></div>`;
       }
@@ -13467,7 +13701,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v2.9.2';
+  const GAME_VERSION = 'v3.0.0';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
