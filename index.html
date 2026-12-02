@@ -1972,7 +1972,7 @@ html, body {
         <div class="gacha-card" style="border-color:#b45309;">
           <div class="panel-head">
             <div class="panel-title">🌟 高級球召喚（純隨機召喚）</div>
-            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-UR">UR 1.8%｜SSR 15%</span><button class="btn btn-sm" data-pool-view="diamond">📋 獎池</button></div>
+            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-UR">UR 2.8%｜SSR 15%</span><button class="btn btn-sm" data-pool-view="diamond">📋 獎池</button></div>
           </div>
           <div style="font-size:11px;color:var(--text-sub);">距離 UR 保底（60抽必中）仲差：<strong style="font-family:var(--font-display);color:var(--gold-bright);font-size:13px;" id="pity-left">60</strong> 抽</div>
           <div class="pity-bar-wrap"><div class="pity-fill" id="pity-fill" style="width:0%"></div></div>
@@ -2046,7 +2046,7 @@ html, body {
         <div class="gacha-card" style="border-color:#a855f7;">
           <div class="panel-head">
             <div class="panel-title">💠 太晶覺醒豪華蛋（UR／SSR／SR＋核心）</div>
-            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-SSR">UR 1.8%｜SSR 34%｜SR 64.2%</span><button class="btn btn-sm" data-pool-view="awaken">📋 獎池</button></div>
+            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-SSR">UR 2.8%｜SSR 34%｜SR 63.2%</span><button class="btn btn-sm" data-pool-view="awaken">📋 獎池</button></div>
           </div>
           <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px;">包含 UR 神獸、SSR 準神與 SR 精靈，每抽額外附送 <strong>Mega/太晶覺醒核心 + 隨機屬性進化石</strong>！</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;">
@@ -5454,7 +5454,7 @@ html, body {
     [...activeOwned, ...activeDeployed].forEach(b => {
       Object.entries(b.bonus).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; });
     });
-    Object.keys(totals).forEach(k => { totals[k] = +(totals[k] * 0.5).toFixed(4); });
+    Object.keys(totals).forEach(k => { totals[k] = +(totals[k] * 0.5 / 3).toFixed(4); });
     return { activeOwned, activeDeployed, totals };
   }
 
@@ -10451,7 +10451,7 @@ html, body {
       if (mode === 'diamond') {
         state.pityCount = (state.pityCount || 0) + 1;
         const roll = Math.random();
-        if (state.pityCount >= 60 || roll < 0.018) {
+        if (state.pityCount >= 60 || roll < 0.028) {
           state.pityCount = 0;
           spId = Math.random() < 0.65 ? state.wishlist.ur : GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)];
         } else if (roll < 0.168) {
@@ -10651,7 +10651,7 @@ html, body {
     for (let i = 0; i < count; i++) {
       const roll = Math.random();
       let pickPool = poolSR.length ? poolSR : pool;
-      if (roll < 0.018 && poolUR.length) pickPool = poolUR;
+      if (roll < 0.028 && poolUR.length) pickPool = poolUR;
       else if (roll < 0.24 && poolSSR.length) pickPool = poolSSR;
       else if (roll > 0.72 && poolR.length) pickPool = poolR;
       const spId = pickPool[Math.floor(Math.random() * pickPool.length)];
@@ -10674,7 +10674,7 @@ html, body {
     let coreGain = 0, stoneGain = 0;
     for (let i = 0; i < count; i++) {
       const roll = Math.random();
-      const spId = roll < 0.018 ? GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)]
+      const spId = roll < 0.028 ? GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)]
                  : roll < 0.35 ? GACHA_POOL_SSR[Math.floor(Math.random() * GACHA_POOL_SSR.length)]
                  : GACHA_POOL_SR[Math.floor(Math.random() * GACHA_POOL_SR.length)];
       const res = addPokemon(spId, 1, true);
@@ -10802,7 +10802,7 @@ html, body {
       let coreTot = 0;
       for (let i = 0; i < count; i++) {
         const roll = Math.random();
-        const pickArr = (roll < 0.018 && urIds.length) ? urIds : (ssrIds.length ? ssrIds : poolIds);
+        const pickArr = (roll < 0.028 && urIds.length) ? urIds : (ssrIds.length ? ssrIds : poolIds);
         const spId = pickArr[Math.floor(Math.random() * pickArr.length)];
         const res = addPokemon(spId, 1, true);
         let extra = '';
@@ -14270,7 +14270,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v3.2.7';
+  const GAME_VERSION = 'v3.2.9';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
@@ -16191,10 +16191,10 @@ html, body {
   document.addEventListener('pointerdown', ensureBgmRunning);
   document.addEventListener('keydown', ensureBgmRunning);
   const VOCAL_YT_TRACKS = [
-    { id: 'W3FNw9UgDgU', name: '⚡ 陳浩民《寵物小精靈》（粵語經典主題曲）' },
-    { id: '-0aB7EDZ6TU', name: '🔥 郭富城《Para Para Sakura》（彈力超勁廣東話歌）' },
-    { id: 'wVZdkt38YO0', name: '⚡ 鄭秀文《煞科》（超勁廣東話快歌）' },
-    { id: 'bIVM9z5MOcQ', name: '🏎️ 鄭伊健《極速》（熱血廣東話經典）' },
+    { id: '7C4GwQVSmNw', name: '⚡ 陳浩民《寵物小精靈》（粵語經典主題曲）' },
+    { id: 'S3Qu2QPU9YE', name: '🔥 郭富城《Para Para Sakura》（彈力超勁廣東話歌）' },
+    { id: 'aLgXoxkE3aE', name: '⚡ 鄭秀文《煞科》（超勁廣東話快歌）' },
+    { id: 'HRPvOtDLYKc', name: '🏎️ 鄭伊健《極速》（熱血廣東話經典）' },
     { id: 'xxttjs3Md2Q', name: '🎤 The Journey Starts Today（旅途主題曲・官方原唱）' },
     { id: 'fCkeLBGSINs', name: '🎤 Pokémon Theme - Gotta Catch \'Em All（Jason Paige 原唱）' },
     { id: 'xWfHsLXo5s8', name: '🎤 Becoming Me（地平線主題曲・官方原唱）' },
@@ -16253,7 +16253,7 @@ html, body {
       <div style="font-size:11px;font-weight:800;color:#fde047;margin-bottom:5px;">🎤 真人原唱＆廣東話勁歌（支援隨機播歌）：</div>
       <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;max-height:220px;overflow-y:auto;">
         <button class="btn btn-purple btn-sm" id="btn-play-random-vocal">🔀 隨機播放真人原唱（Pokémon＋超勁廣東話歌）</button>
-        ${VOCAL_YT_TRACKS.map(v => `<button class="btn btn-gold btn-sm" data-play-yt="${v.id}" data-yt-name="${escHtml(v.name)}">${v.name}</button>`).join('')}
+        ${VOCAL_YT_TRACKS.map(v => `<div style="display:flex;gap:4px;"><button class="btn btn-gold btn-sm" style="flex:1;text-align:left;" data-play-yt="${v.id}" data-yt-name="${escHtml(v.name)}">${v.name}</button><a class="btn btn-sm" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" title="新分頁播放">🔗</a></div>`).join('')}
       </div>
       <div style="padding:8px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid #38bdf8;margin-bottom:10px;">
         <div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:4px;">📁 載入你本機嘅歌曲（MP3 / M4A / WAV）：</div>
@@ -17179,7 +17179,7 @@ html, body {
     <div id="gacha-cs-txt" style="margin-top:24px;font-size:16px;font-weight:900;color:#fef08a;letter-spacing:1px;">✨ 正在連結星際召喚陣...</div>
     <button class="btn btn-sm" id="btn-skip-gacha-cs" style="margin-top:18px;opacity:0.85;">⏭️ 跳過動畫</button>
   </div>
-  <div id="vocal-bgm-dock" style="display:none;position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;">
+  <div id="vocal-bgm-dock" style="display:none;position:fixed;bottom:0;right:0;width:220px;height:130px;opacity:0.005;pointer-events:none;z-index:-1;overflow:hidden;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
       <span id="vocal-dock-title" style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">🎤 真人原唱播放中</span>
       <div style="display:flex;gap:4px;">
