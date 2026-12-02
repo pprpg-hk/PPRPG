@@ -546,7 +546,43 @@ html, body {
 }
 .fighter-slot.depth-back { transform: scale(1); z-index: 2; }
 .fighter-slot.depth-front { transform: scale(1); z-index: 5; }
-.boss-charge-box {
+.gacha-arcade-hero {
+      position:relative; overflow:hidden; border-radius:16px; padding:14px 16px; margin-bottom:12px;
+      background:radial-gradient(circle at 20% 20%, rgba(168,85,247,0.35), rgba(15,23,42,0.95) 65%), linear-gradient(135deg,#0f172a,#1e1b4b);
+      border:2px solid rgba(250,204,21,0.55); box-shadow:0 8px 28px rgba(0,0,0,0.45), inset 0 0 24px rgba(56,189,248,0.18);
+      display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    }
+    .gacha-dome {
+      width:68px; height:68px; border-radius:50%; position:relative; flex-shrink:0;
+      background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.45), rgba(56,189,248,0.2) 55%, rgba(15,23,42,0.8));
+      border:2px solid #fde047; box-shadow:0 0 18px rgba(250,204,21,0.55);
+      display:flex; align-items:center; justify-content:center; animation:heroFloat 2.6s ease-in-out infinite;
+    }
+    @keyframes gachaShake {
+      0%,100% { transform:translate(0,0) rotate(0deg) scale(1); }
+      20% { transform:translate(-10px,-4px) rotate(-14deg) scale(1.08); }
+      40% { transform:translate(10px,3px) rotate(14deg) scale(1.12); }
+      60% { transform:translate(-8px,4px) rotate(-10deg) scale(1.16); }
+      80% { transform:translate(8px,-3px) rotate(10deg) scale(1.22); }
+    }
+    @keyframes gachaBurst {
+      0% { transform:scale(0.5); opacity:0.95; }
+      100% { transform:scale(3.6); opacity:0; }
+    }
+    #gacha-cutscene-overlay {
+      position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center; flex-direction:column;
+      background:radial-gradient(circle at center, rgba(30,27,75,0.96), rgba(2,6,23,0.98));
+    }
+    #gacha-cutscene-overlay.open { display:flex; }
+    .gacha-cs-orb {
+      width:110px; height:110px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      animation:gachaShake 0.55s ease-in-out infinite; position:relative;
+    }
+    .gacha-cs-ring {
+      position:absolute; inset:-18px; border-radius:50%; border:3px solid currentColor;
+      animation:gachaBurst 0.9s ease-out infinite; pointer-events:none;
+    }
+    .boss-charge-box {
       position:absolute; top:-22px; left:50%; transform:translateX(-50%);
       width:84px; background:rgba(15,23,42,0.92); border:1.5px solid #f43f5e;
       border-radius:6px; padding:2px 3px; z-index:20; pointer-events:none;
@@ -1746,6 +1782,7 @@ html, body {
             <button class="btn btn-sm" id="btn-autonext">自動推圖：開</button>
             <button class="btn btn-sm" id="btn-loop-farm" title="開啟後會在目前關卡重複刷關；挑戰失敗時自動退回上一關並開啟循環">🔄 循環：關</button>
             <button class="btn btn-sm" id="btn-focus-fire" title="開啟集火或點擊敵人鎖定優先攻擊目標">🎯 集火：關</button>
+            <button class="btn btn-gold btn-sm" id="btn-open-guide">📖 攻略陣容</button>
             <button class="btn btn-red btn-sm" id="btn-start-battle">⚔️ 挑戰</button>
           </div>
         </div>
@@ -1894,11 +1931,20 @@ html, body {
     <!-- TAB 3: Gacha -->
     <section id="tab-gacha" class="tab-pane">
       <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">🎰 神殿精靈扭蛋機</div>
-          <div style="font-size:11px;color:var(--text-sub);">
-            友情點：<strong style="color:#f472b6;" id="gacha-fp">0</strong> ｜
-            高級球：<strong style="color:var(--poke-cyan);" id="gacha-balls">0</strong>
+        <div class="gacha-arcade-hero">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="gacha-dome"><span style="font-size:32px;filter:drop-shadow(0 0 8px #fde047);">🔮</span></div>
+            <div>
+              <div style="font-size:16px;font-weight:900;color:#fef08a;letter-spacing:0.5px;">🎰 星際神殿扭蛋機台</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">純隨機機率召喚・UR 專屬閃光過場・VIP 神獸不可抽取</div>
+              <div style="display:flex;gap:8px;margin-top:5px;flex-wrap:wrap;font-size:11px;">
+                <span class="rarity-badge rb-SR">💖 友情點：<strong id="gacha-fp">0</strong></span>
+                <span class="rarity-badge rb-UR">🔵 高級球：<strong id="gacha-balls">0</strong></span>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:right;font-size:10.5px;color:#93c5fd;font-weight:800;">
+            ✨ 支援單抽／十連抽<br>🌈 雙重保底追蹤中
           </div>
         </div>
 
@@ -7814,15 +7860,19 @@ html, body {
       }
     });
 
-    // Update Top-Right Live DPS Panel
+    // Update Top-Right Live DPS & Total Damage Panel
     const dpsPanel = document.getElementById('arena-dps-panel');
     if (dpsPanel && activeBattle) {
       const secs = Math.max(1, activeBattle.elapsedMs / 1000);
-      const totDps = Math.round((activeBattle.totalDamage || 0) / secs);
-      const top3 = [...pList].sort((a, b) => (b.dmgDealt || 0) - (a.dmgDealt || 0)).slice(0, 3);
+      const totDmg = Number.isFinite(activeBattle.totalDamage) ? activeBattle.totalDamage : 0;
+      const totDps = Math.round(totDmg / secs);
+      const top4 = [...pList].sort((a, b) => (b.dmgDealt || 0) - (a.dmgDealt || 0)).slice(0, 4);
       dpsPanel.style.display = 'block';
-      dpsPanel.innerHTML = `<div style="font-weight:900;color:#fde047;margin-bottom:2px;">📊 團隊 DPS：${fmtNum(totDps)}/s</div>` +
-        top3.map(u => `<div style="display:flex;justify-content:space-between;gap:6px;font-size:9px;color:#cbd5e1;"><span>${escHtml(u.name.slice(0,5))}</span><span style="color:#7dd3fc;">${fmtNum(Math.round((u.dmgDealt||0)/secs))}/s</span></div>`).join('');
+      dpsPanel.innerHTML = `<div style="font-weight:900;color:#fde047;margin-bottom:2px;">📊 總輸出 ${fmtNum(totDmg)}｜${fmtNum(totDps)}/s</div>` +
+        top4.map(u => {
+          const ud = Number.isFinite(u.dmgDealt) ? u.dmgDealt : 0;
+          return `<div style="display:flex;justify-content:space-between;gap:6px;font-size:9px;color:#cbd5e1;"><span>${escHtml(u.name.slice(0,5))}</span><span style="color:#7dd3fc;">${fmtNum(ud)} (${fmtNum(Math.round(ud/secs))}/s)</span></div>`;
+        }).join('');
     }
 
     // Advance ALL alive units' real-time action gauges simultaneously
@@ -8174,18 +8224,24 @@ html, body {
           });
         }
 
+        if (!Number.isFinite(finalDmg) || finalDmg < 0) finalDmg = 10;
+
         // Shield absorption
         let absorbed = 0;
         if (target.shield > 0) {
           absorbed = Math.min(target.shield, finalDmg);
-          target.shield -= absorbed;
-          finalDmg -= absorbed;
+          if (!Number.isFinite(absorbed)) absorbed = 0;
+          target.shield = Math.max(0, target.shield - absorbed);
+          finalDmg = Math.max(0, finalDmg - absorbed);
         }
 
+        const dealtTotal = Math.max(0, Math.round(finalDmg + absorbed));
         target.hp = Math.max(0, target.hp - finalDmg);
         totalHitDmg += finalDmg;
-        actor.dmgDealt = (actor.dmgDealt || 0) + finalDmg;
-        if (actor.side === 'player') activeBattle.totalDamage += (finalDmg + absorbed);
+        actor.dmgDealt = (Number.isFinite(actor.dmgDealt) ? actor.dmgDealt : 0) + dealtTotal;
+        if (actor.side === 'player') {
+          activeBattle.totalDamage = (Number.isFinite(activeBattle.totalDamage) ? activeBattle.totalDamage : 0) + dealtTotal;
+        }
         target.en = Math.min(100, target.en + 18);
 
         if (target.hp > 0) {
@@ -10216,6 +10272,31 @@ html, body {
     }).join('');
   }
 
+  function playGachaCutscene(results, onDone) {
+    const ov = document.getElementById('gacha-cutscene-overlay');
+    const orb = document.getElementById('gacha-cs-orb');
+    const txt = document.getElementById('gacha-cs-txt');
+    const skipBtn = document.getElementById('btn-skip-gacha-cs');
+    if (!ov || !orb || !txt) { if (onDone) onDone(); return; }
+    const hasUr = (results || []).some(r => POKEDEX[r.spId] && POKEDEX[r.spId].rarity === 'UR');
+    const hasSsr = (results || []).some(r => POKEDEX[r.spId] && POKEDEX[r.spId].rarity === 'SSR');
+    const col = hasUr ? '#fde047' : hasSsr ? '#c084fc' : '#38bdf8';
+    orb.style.color = col;
+    orb.style.boxShadow = `0 0 42px ${col}`;
+    txt.style.color = col;
+    txt.textContent = hasUr ? '🌟 金光萬丈！傳說 UR 降臨中...' : hasSsr ? '💜 紫芒閃耀！SSR 精靈召喚中...' : '✨ 召喚能量匯聚中...';
+    ov.classList.add('open');
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      ov.classList.remove('open');
+      if (onDone) onDone();
+    };
+    const t = setTimeout(finish, hasUr ? 1150 : 850);
+    if (skipBtn) skipBtn.onclick = () => { clearTimeout(t); finish(); };
+  }
+
   function doGachaPull(mode, count) {
     if (mode === 'diamond') {
       const useBalls = state.res.ultraBall >= count;
@@ -10262,6 +10343,7 @@ html, body {
     playSfx('gacha');
     renderAll();
 
+    playGachaCutscene(results, () => {
     checkAndAnnounceUrResults(results);
     openModal(`
       <h2 style="text-align:center;color:var(--poke-gold);margin-bottom:10px;">✨ 召喚結果（${count} 連抽）✨</h2>
@@ -10285,6 +10367,7 @@ html, body {
     `);
     document.getElementById('gacha-ok').addEventListener('click', closeModal);
     document.getElementById('gacha-again').addEventListener('click', () => { closeModal(); doGachaPull(mode, count); });
+    });
   }
 
   document.getElementById('btn-pull-1').addEventListener('click', () => doGachaPull('diamond', 1));
@@ -10357,6 +10440,7 @@ html, body {
   }
 
   function showCustomGachaModal(title, results, retryFn) {
+    playGachaCutscene(results, () => {
     checkAndAnnounceUrResults(results);
     openModal(`
       <h2 style="text-align:center;color:var(--gold-bright);margin-bottom:10px;">✨ ${title} ✨</h2>
@@ -10380,6 +10464,7 @@ html, body {
     `);
     document.getElementById('cg-ok').addEventListener('click', closeModal);
     document.getElementById('cg-again').addEventListener('click', () => { closeModal(); retryFn(); });
+    });
   }
 
   // Master Legendary Gacha (UR 25% / SSR 75%, 10-pull guaranteed UR!)
@@ -10969,7 +11054,7 @@ html, body {
                   </div>
                   <div style="font-size:10px;color:#fef08a;margin:3px 0;">🏅 ${g.badge}：${g.bonusTxt}</div>
                   <div style="font-size:10px;color:var(--text-sub);margin-bottom:2px;">屬性：${TYPES[g.type].zh}系</div>
-                  ${powerBadgeHtml(calcDungeonTeamPower(g.team, +(3.40 * Math.pow(1.42, nextTier - 1) * 20).toFixed(2), { aceHpM:2.45, regHpM:1.45, aceAtkM:1.35, regAtkM:1.15, defM:1.25 }), myDungeonPow)}
+                  ${powerBadgeHtml(calcDungeonTeamPower(g.team, +(3.40 * Math.pow(1.42, nextTier - 1) * 100).toFixed(2), { aceHpM:3.2, regHpM:2.0, aceAtkM:2.0, regAtkM:1.6, defM:1.8 }), myDungeonPow)}
                   <button class="btn ${isDone?'btn-green':'btn-red'} btn-sm" style="width:100%;" data-fight-gym="${g.id}">
                     ${isDone ? '⚔️ 重溫道館戰' : `⚔️ 挑戰（Tier ${nextTier}）`}
                   </button>
@@ -10994,7 +11079,7 @@ html, body {
                     <span class="rarity-badge rb-UR">Lv.${idx + 9} 難度</span>
                   </div>
                   <div style="font-size:10px;color:#5eead4;margin:3px 0;">🎁 ${e4.reward}</div>
-                  ${powerBadgeHtml(calcDungeonTeamPower(e4.team, +(11.5 * Math.pow(1.55, idx) * 20).toFixed(2), { aceHpM:2.4, regHpM:1.35, aceAtkM:1.25, regAtkM:1.05, defM:1.1 }), myDungeonPow)}
+                  ${powerBadgeHtml(calcDungeonTeamPower(e4.team, +(11.5 * Math.pow(1.55, idx) * 100).toFixed(2), { aceHpM:2.4, regHpM:1.35, aceAtkM:1.25, regAtkM:1.05, defM:1.1 }), myDungeonPow)}
                   <button class="btn ${isDone?'btn-gold':'btn-purple'} btn-sm" style="width:100%;margin-top:4px;" data-fight-e4="${idx}" ${canFight?'':'disabled'}>
                     ${!e4Unlocked ? '🔒 需 8 徽章' : (!prevCleared ? '🔒 需擊敗前位天王' : (isDone ? '⚔️ 再次挑戰' : '🔥 挑戰天王'))}
                   </button>
@@ -11010,7 +11095,7 @@ html, body {
           const g = EIGHT_GYMS.find(x => x.id === btn.dataset.fightGym);
           if (!g) return;
           const tier = (state.gymsCleared || []).length + 1;
-          const sc = +(3.40 * Math.pow(1.42, tier - 1) * 20).toFixed(2);
+          const sc = +(3.40 * Math.pow(1.42, tier - 1) * 100).toFixed(2);
           const enemies = g.team.map((spId, i) => {
             const sp = POKEDEX[spId] || POKEDEX.pikachu;
             const isAce = i === 0;
@@ -11018,9 +11103,9 @@ html, body {
               side:'enemy', slot:i, front:i<2, isBoss:isAce, species:spId,
               name:(isAce?'🏅 ':'') + sp.name, types:sp.types, skill:sp.skill, heal:sp.heal||0,
               awaken:isAce?sp.awaken:null, transformed:false, spriteOverride:null,
-              maxHp:Math.round(sp.hp * sc * (isAce?2.45:1.45)), hp:Math.round(sp.hp * sc * (isAce?2.45:1.45)),
-              atk:Math.round(sp.atk * sc * (isAce?1.35:1.15)), def:Math.round(sp.def * sc * 1.25),
-              spd:sp.spd, en:isAce?30:0, crit:0.10, lifesteal:0, frozenTurns:0, shield:0, buffTurns:0, statuses:{}, cds:{1:0,2:0,3:0}, relics:[]
+              maxHp:Math.round(sp.hp * sc * (isAce?3.2:2.0)), hp:Math.round(sp.hp * sc * (isAce?3.2:2.0)),
+              atk:Math.round(sp.atk * sc * (isAce?2.0:1.6)), def:Math.round(sp.def * sc * 1.8),
+              spd:Math.round(sp.spd * 1.25), en:isAce?30:0, crit:0.10, lifesteal:0, frozenTurns:0, shield:0, buffTurns:0, statuses:{}, cds:{1:0,2:0,3:0}, relics:[]
             };
           });
           const gymWeatherMap = {
@@ -11074,7 +11159,7 @@ html, body {
           const idx = parseInt(btn.dataset.fightE4, 10);
           const e4 = ELITE_FOUR[idx];
           if (!e4) return;
-          const sc = +((10.2 + e4.scaleBoost * 3.8) * 20).toFixed(2);
+          const sc = +((10.2 + e4.scaleBoost * 3.8) * 100).toFixed(2);
           const enemies = e4.team.map((spId, i) => {
             const sp = POKEDEX[spId] || POKEDEX.dragonite;
             const isAce = i === 0;
@@ -11737,7 +11822,7 @@ html, body {
                 我的今日累積傷害：${(wr.totalDmg||0).toLocaleString()} ｜ 單場最高：${(wr.bestDmg||0).toLocaleString()}
               </div>
               <div style="font-size:10.5px;color:#cbd5e1;margin-top:3px;">
-                🏆 排行獎勵：第1名 3,000💎｜前3名 1,800💎｜前10名 1,000💎｜參與即送 400💎（每次結算即時發放參與獎）
+                🏆 排行獎勵：第1名 300,000💎｜前3名 180,000💎｜前10名 100,000💎｜參與即送 40,000💎（每次結算即時發放參與獎）
               </div>
             </div>
             <button class="btn btn-red" id="btn-world-raid-fight" ${wr.triesLeft<=0?'disabled':''}>⚔️ 挑戰世界 BOSS</button>
@@ -11790,7 +11875,7 @@ html, body {
             }
             state.worldRaidDaily.totalDmg = (state.worldRaidDaily.totalDmg || 0) + d;
             if (d > (state.worldRaidDaily.bestDmg || 0)) state.worldRaidDaily.bestDmg = d;
-            const bonusGem = d >= 1000000 ? 1000 : d >= 300000 ? 650 : 400;
+            const bonusGem = 40000;
             state.res.gems = (state.res.gems || 0) + bonusGem;
             saveState();
             if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
@@ -14051,7 +14136,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v3.1.4';
+  const GAME_VERSION = 'v3.2.0';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
@@ -15575,6 +15660,115 @@ html, body {
   });
   document.getElementById('btn-stage-map').addEventListener('click', () => { mapViewWorld = getWorldStageInfo(state.currentStage).world; openStageMapModal(); });
 
+  function openStrategyGuideModal(tab = 'comps') {
+    const comps = [
+      {
+        name: '1️⃣ 萬金油推圖標準陣 (3前2中2後)',
+        form: '3_2_2',
+        desc: '前排雙坦吸傷＋控場，中排戰士補傷，後排雙遠程主力輸出與輔助回血，推圖最穩。',
+        picks: ['snorlax','blastoise','dragonite','garchomp','lucario','charizard','gardevoir'],
+        sub: 'blissey'
+      },
+      {
+        name: '2️⃣ 元素反應連鎖陣 (3前2中2後)',
+        form: '3_2_2',
+        desc: '水系掛「潮濕」觸發電系「感電彈射」，冰系配合火系觸發「融化 55% 真傷」與「烈焰擴散」。',
+        picks: ['kyogre','lapras','blastoise','miraidon','pikachu','charizardmegay','ceruledge'],
+        sub: 'vaporeon'
+      },
+      {
+        name: '3️⃣ 雙刺客切後秒殺陣 (4前1中2後)',
+        form: '4_1_2',
+        desc: '4 前排硬扛＋飛身護後排，雙刺客開局直接飛躍／潛行切入敵方中後排秒殺脆皮輸出。',
+        picks: ['zamazenta','snorlax','tyranitar','corviknight','garchomp','greninja','dragapult'],
+        sub: 'mimikyu'
+      },
+      {
+        name: '4️⃣ 雙人合體奧義爆發陣 (3前2中2後)',
+        form: '3_2_2',
+        desc: '利用蒼響×藏瑪然特、索爾迦雷歐×露奈雅拉、關都御三家同步滿怒觸發全屏合體奧義。',
+        picks: ['zacian','zamazenta','venusaur','solgaleo','lunala','charizard','blastoise'],
+        sub: 'mew'
+      },
+      {
+        name: '5️⃣ 世界 BOSS 極限輸出陣 (2前2中3後)',
+        form: '2_2_3',
+        desc: '極致輸出配置，搭配集火鎖定與 2 秒內破盾打斷 BOSS 蓄力大招，搶高傷鑽石排行。',
+        picks: ['rayquazablack','zacian','mewtwo','dialga','palkia','charizardmegay','koraidon'],
+        sub: 'gardevoir'
+      }
+    ];
+
+    const renderComps = () => comps.map((c, idx) => `
+      <div class="equip-slot" style="padding:10px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <strong style="font-size:12.5px;color:#fde047;">${c.name}</strong>
+          <button class="btn btn-green btn-sm" data-apply-comp="${idx}">⚡ 一鍵套用此陣容</button>
+        </div>
+        <div style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">${c.desc}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          ${c.picks.map(id => {
+            const sp = POKEDEX[id];
+            const owned = (state.roster||[]).some(p => p.species === id);
+            return `<div style="text-align:center;padding:3px 5px;border-radius:7px;background:rgba(15,23,42,0.8);border:1px solid ${owned?'#34d399':'#334155'};opacity:${owned?1:0.55};">
+              <div style="height:28px;display:flex;align-items:center;justify-content:center;">${getSpriteHtml(id)}</div>
+              <div style="font-size:8.5px;color:${owned?'#a7f3d0':'#94a3b8'};">${sp?sp.name:id}</div>
+            </div>`;
+          }).join('')}
+          <span style="font-size:10px;color:#c084fc;font-weight:800;">＋後備 ${POKEDEX[c.sub]?POKEDEX[c.sub].name:c.sub}</span>
+        </div>
+      </div>
+    `).join('');
+
+    const renderTips = () => `
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:#e2e8f0;line-height:1.55;">
+        <div class="equip-slot"><strong>⚠️ BOSS 蓄力破盾（Break）</strong><br>BOSS 儲滿怒氣會進入 2.5 秒蓄力，期間集中火力或用暈眩／冰凍／麻痺技能打破護盾，可強制打斷大招並令 BOSS 暈眩 2 秒且受傷 +40%。</div>
+        <div class="equip-slot"><strong>🌈 元素反應連鎖公式</strong><br>• 水系掛「潮濕」＋ 電系攻擊 ＝ ⚡ 感電彈射（波及最多 2 名鄰近敵人）<br>• 冰系掛「霜凍」＋ 火系攻擊 ＝ 🔥❄️ 融化（+55% 真實傷害）<br>• 草／蟲系 ＋ 火系攻擊 ＝ 🔥🌿 烈焰擴散（+35% 火焰擴散傷）</div>
+        <div class="equip-slot"><strong>⚽ 第 8 隻後備奇兵</strong><br>記得喺出戰陣容最右邊設定第 8 隻「後備奇兵」；當場上第一位友軍陣亡時會自動跳入場內施放登場技（套盾回血或衝擊敵陣）。</div>
+        <div class="equip-slot"><strong>💎 資源與養成建議</strong><br>記得去圖鑑按「💎 一鍵收圖鑑鑽石」領取全圖鑑獎勵；單車升到 Lv.25 可選故勒頓／密勒頓坐騎；每日挑戰「🌌 世界 BOSS 阿爾宙斯」即拎 40,000💎 參與獎！</div>
+      </div>
+    `;
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:#fef08a;">📖 戰術攻略與陣容推薦</h3>
+      </div>
+      <div class="sub-tabs" style="margin-bottom:10px;">
+        <button class="sub-tab ${tab==='comps'?'active':''}" id="guide-tab-comps">🛡️ 推薦陣容（5大流派）</button>
+        <button class="sub-tab ${tab==='tips'?'active':''}" id="guide-tab-tips">📘 戰鬥與養成攻略</button>
+      </div>
+      <div style="max-height:360px;overflow-y:auto;">${tab==='comps' ? renderComps() : renderTips()}</div>
+    `);
+
+    document.getElementById('guide-tab-comps')?.addEventListener('click', () => openStrategyGuideModal('comps'));
+    document.getElementById('guide-tab-tips')?.addEventListener('click', () => openStrategyGuideModal('tips'));
+    document.querySelectorAll('[data-apply-comp]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const comp = comps[parseInt(btn.dataset.applyComp, 10)];
+        if (!comp) return;
+        state.formationType = comp.form;
+        const used = new Set();
+        const newTeam = [];
+        const sortedRoster = [...(state.roster || [])].sort((a,b) => computePokeStats(b).power - computePokeStats(a).power);
+        comp.picks.forEach(spId => {
+          const match = sortedRoster.find(p => p.species === spId && !used.has(p.uid));
+          if (match) { used.add(match.uid); newTeam.push(match.uid); }
+          else {
+            const fallback = sortedRoster.find(p => !used.has(p.uid));
+            if (fallback) { used.add(fallback.uid); newTeam.push(fallback.uid); }
+            else newTeam.push(null);
+          }
+        });
+        state.team = newTeam.slice(0, getMaxTeamSize());
+        const subMatch = sortedRoster.find(p => p.species === comp.sub && !used.has(p.uid)) || sortedRoster.find(p => !used.has(p.uid));
+        if (subMatch) state.subUid = subMatch.uid;
+        saveState(); playSfx('evo'); closeModal(); renderAll();
+        toast(`⚡ 已套用【${comp.name}】（未擁有嘅位置已自動補上最強精靈）！`);
+      });
+    });
+  }
+
+  document.getElementById('btn-open-guide')?.addEventListener('click', () => openStrategyGuideModal('comps'));
   document.getElementById('btn-focus-fire').addEventListener('click', () => {
     const eList = activeBattle ? activeBattle.eList.filter(e => e.hp > 0) : [];
     if (!focusFireOn) {
@@ -16658,5 +16852,13 @@ html, body {
   }
 })();
 </script>
+  <div id="gacha-cutscene-overlay">
+    <div id="gacha-cs-orb" class="gacha-cs-orb">
+      <div class="gacha-cs-ring"></div>
+      <span style="font-size:64px;filter:drop-shadow(0 0 18px currentColor);">🔮</span>
+    </div>
+    <div id="gacha-cs-txt" style="margin-top:24px;font-size:16px;font-weight:900;color:#fef08a;letter-spacing:1px;">✨ 正在連結星際召喚陣...</div>
+    <button class="btn btn-sm" id="btn-skip-gacha-cs" style="margin-top:18px;opacity:0.85;">⏭️ 跳過動畫</button>
+  </div>
 </body>
 </html>
