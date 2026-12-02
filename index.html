@@ -4346,10 +4346,31 @@ html, body {
     o.stop(t + dur + 0.01);
   }
 
+  const IDLE_BGM_TRACKS = [
+    {
+      id: 'journeys', name: 'The Journey Starts Today（旅途風格）',
+      mel: [523,659,784,784, 880,784,659,523, 587,659,784,880, 1046,880,784,659, 523,659,784,1046, 987,880,784,659, 587,659,659,523, 523,0,523,0],
+      bas: [261,0,392,0, 349,0,261,0, 293,0,392,0, 261,0,392,0, 220,0,349,0, 392,0,261,0, 293,0,392,0, 261,0,261,0]
+    },
+    {
+      id: 'theme', name: 'Pokémon Theme（經典熱血風格）',
+      mel: [392,440,493,587, 659,587,493,440, 392,440,493,659, 784,659,587,493, 659,784,880,784, 659,587,493,440, 392,493,587,659, 587,0,392,0],
+      bas: [196,0,293,0, 329,0,246,0, 196,0,293,0, 392,0,293,0, 329,0,392,0, 329,0,246,0, 196,0,293,0, 196,0,196,0]
+    },
+    {
+      id: 'together', name: 'Together Forever（夥伴同行風格）',
+      mel: [587,659,784,880, 784,659,587,523, 587,784,880,987, 880,784,659,587, 659,784,880,1046, 987,880,784,659, 587,659,784,587, 587,0,0,0],
+      bas: [293,0,440,0, 392,0,261,0, 293,0,392,0, 440,0,293,0, 329,0,440,0, 392,0,293,0, 293,0,392,0, 293,0,293,0]
+    },
+    {
+      id: 'world', name: 'Pokémon World（冒險世界風格）',
+      mel: [523,523,659,784, 880,880,784,659, 698,698,659,587, 523,587,659,0, 784,784,880,987, 1046,987,880,784, 659,587,523,587, 523,0,0,0],
+      bas: [261,0,392,0, 349,0,261,0, 349,0,293,0, 261,0,392,0, 392,0,440,0, 523,0,392,0, 329,0,293,0, 261,0,261,0]
+    }
+  ];
+
   function startBgmLoop() {
     if (bgmTimer) return;
-    const ROUTE_MEL = [523,659,784,659, 880,784,659,587, 523,587,659,784, 659,587,523,0];
-    const ROUTE_BAS = [261,0,392,0, 349,0,261,0, 220,0,293,0, 392,0,261,0];
     const BATTLE_MEL = [659,784,880,784, 987,880,784,659, 587,659,784,987, 1046,987,880,784];
     const BATTLE_BAS = [164,164,196,220, 164,164,246,220, 146,146,196,220, 261,246,220,196];
     bgmTimer = setInterval(() => {
@@ -4357,14 +4378,17 @@ html, body {
       if (!audioCtx || audioCtx.state !== 'running') return;
       const mode = activeBattle ? 'battle' : 'route';
       if (mode !== bgmCurrentMode) { bgmCurrentMode = mode; bgmStep = 0; }
-      const mel = mode === 'battle' ? BATTLE_MEL : ROUTE_MEL;
-      const bas = mode === 'battle' ? BATTLE_BAS : ROUTE_BAS;
+      const trackIdx = Math.floor(bgmStep / 32) % IDLE_BGM_TRACKS.length;
+      const pickedId = (state.settings && state.settings.bgmTrack) || 'auto';
+      const idleTrack = pickedId === 'auto' ? IDLE_BGM_TRACKS[trackIdx] : (IDLE_BGM_TRACKS.find(t => t.id === pickedId) || IDLE_BGM_TRACKS[0]);
+      const mel = mode === 'battle' ? BATTLE_MEL : idleTrack.mel;
+      const bas = mode === 'battle' ? BATTLE_BAS : idleTrack.bas;
       const idx = bgmStep % mel.length;
       const spd = mode === 'battle' ? 0.14 : 0.21;
-      if (mel[idx]) playTone(mel[idx], spd, mode === 'battle' ? 'square' : 'triangle', mode === 'battle' ? 0.024 : 0.022);
-      if (bas[idx]) playTone(bas[idx], spd * 0.9, 'triangle', 0.020);
+      if (mel[idx]) playTone(mel[idx], spd, mode === 'battle' ? 'square' : 'triangle', mode === 'battle' ? 0.045 : 0.052);
+      if (bas[idx]) playTone(bas[idx], spd * 0.9, 'triangle', mode === 'battle' ? 0.038 : 0.042);
       bgmStep++;
-    }, activeBattle ? 175 : 240);
+    }, activeBattle ? 175 : 230);
   }
 
   function refreshBgmTempo() {
@@ -14233,7 +14257,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v3.2.1';
+  const GAME_VERSION = 'v3.2.2';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
@@ -16111,21 +16135,51 @@ html, body {
     showProtagonistModal();
   });
 
-  const unlockAudioOnce = () => {
+  const ensureBgmRunning = () => {
     initAudio();
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
     if (state && state.settings && state.settings.bgm !== false) startBgmLoop();
   };
-  document.addEventListener('pointerdown', unlockAudioOnce, { once: true });
+  document.addEventListener('pointerdown', ensureBgmRunning);
+  document.addEventListener('keydown', ensureBgmRunning);
   document.getElementById('btn-bgm')?.addEventListener('click', () => {
-    state.settings.bgm = state.settings.bgm === false ? true : false;
-    saveState();
-    const b = document.getElementById('btn-bgm');
-    if (b) b.textContent = state.settings.bgm ? '🎵' : '🔇';
-    initAudio();
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
-    refreshBgmTempo();
-    toast(state.settings.bgm ? '🎵 已開啟 Pokémon 背景音樂' : '🔇 已關閉背景音樂');
+    ensureBgmRunning();
+    const curOn = state.settings.bgm !== false;
+    const curTr = state.settings.bgmTrack || 'auto';
+    openModal(`
+      <h3 style="margin:0 0 8px;color:#fde047;">🎵 Pokémon 背景音樂點唱機</h3>
+      <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:10px;">非戰鬥時會自動播放冒險主題曲，進入戰鬥時自動切換熱血對戰曲！</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button class="btn ${curOn?'btn-green':'btn-red'} btn-sm" style="flex:1;" id="btn-bgm-toggle">${curOn ? '🔊 音樂：已開啟（點擊關閉）' : '🔇 音樂：已關閉（點擊開啟）'}</button>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">選擇非戰鬥背景曲目：</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button class="btn btn-sm ${curTr==='auto'?'btn-gold':''}" data-bgm-tr="auto">🔀 全部曲目自動輪播</button>
+        ${IDLE_BGM_TRACKS.map(t => `<button class="btn btn-sm ${curTr===t.id?'btn-gold':''}" data-bgm-tr="${t.id}">🎶 ${t.name}</button>`).join('')}
+      </div>
+    `);
+    document.getElementById('btn-bgm-toggle')?.addEventListener('click', () => {
+      state.settings.bgm = state.settings.bgm === false ? true : false;
+      saveState();
+      const b = document.getElementById('btn-bgm');
+      if (b) b.textContent = state.settings.bgm ? '🎵' : '🔇';
+      refreshBgmTempo();
+      closeModal();
+      toast(state.settings.bgm ? '🎵 已開啟 Pokémon 背景音樂' : '🔇 已關閉背景音樂');
+    });
+    document.querySelectorAll('[data-bgm-tr]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.settings.bgm = true;
+        state.settings.bgmTrack = btn.dataset.bgmTr;
+        bgmStep = 0;
+        saveState();
+        const b = document.getElementById('btn-bgm');
+        if (b) b.textContent = '🎵';
+        refreshBgmTempo();
+        closeModal();
+        toast('🎶 已切換非戰鬥背景音樂！');
+      });
+    });
   });
   document.getElementById('btn-sound').addEventListener('click', () => {
     state.settings.sound = !state.settings.sound;
