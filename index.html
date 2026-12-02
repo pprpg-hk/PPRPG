@@ -533,6 +533,7 @@ html, body {
 .fighter-slot.depth-front { transform: scale(1); z-index: 5; }
 .fighter-slot.dead { opacity: 0 !important; transform: scale(0.82); pointer-events: none; filter: grayscale(1); }
 .fighter-slot.walking .fighter-img-box { animation: walkBob 0.36s ease-in-out infinite alternate; }
+.fighter-slot.burrowing { opacity: 0.38; filter: sepia(0.6) brightness(0.75); transform: translateY(8px) scale(0.92); }
 @keyframes walkBob { 0% { transform: translateY(0px); } 100% { transform: translateY(-3px); } }
 .arena-wrap { transition: opacity 0.38s ease; }
 .arena-wrap.arena-fading { opacity: 0.18; }
@@ -1684,7 +1685,7 @@ html, body {
         <div class="pokeball-dot" id="hud-hero-ico" style="display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#2d2254,#14122d);"></div>
         <div class="trainer-info">
           <h1 id="hud-hero-name">寶可夢：神殿遠征</h1>
-          <div class="power-txt">⚔️ 總戰力 <span id="hud-power">0</span> <span class="rarity-badge rb-SSR" id="hud-hero-lv-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看主角等級與技能樹">🎓 Lv.1</span><span class="rarity-badge rb-UR" id="hud-vip-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看 VIP 特權">VIP 0</span> <span id="hud-online-pill" style="font-size:9.5px;color:#34d399;font-weight:800;margin-left:4px;cursor:pointer;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);" title="點擊查看目前在線玩家">🟢 1人</span> <span id="hud-ver-badge" style="font-size:9.5px;color:#94a3b8;margin-left:3px;cursor:pointer;" title="點擊檢查更新">v2.9.1</span></div>
+          <div class="power-txt">⚔️ 總戰力 <span id="hud-power">0</span> <span class="rarity-badge rb-SSR" id="hud-hero-lv-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看主角等級與技能樹">🎓 Lv.1</span><span class="rarity-badge rb-UR" id="hud-vip-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看 VIP 特權">VIP 0</span> <span id="hud-online-pill" style="font-size:9.5px;color:#34d399;font-weight:800;margin-left:4px;cursor:pointer;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);" title="點擊查看目前在線玩家">🟢 1人</span> <span id="hud-ver-badge" style="font-size:9.5px;color:#94a3b8;margin-left:3px;cursor:pointer;" title="點擊檢查更新">v2.9.2</span></div>
         </div>
       </div>
       <div style="display:flex;gap:5px;align-items:center;"><button class="icon-btn" id="btn-top-leaderboard" title="開啟全服排行榜">🏆</button><button class="icon-btn" id="btn-friends-modal" title="好友名單與私聊" style="position:relative;">👥<span id="friends-badge" style="display:none;position:absolute;top:-3px;right:-3px;background:#ef4444;color:#fff;font-size:9px;font-weight:900;border-radius:999px;padding:0 4px;line-height:13px;">0</span></button><button class="icon-btn" id="btn-guild-modal" title="公會系統">🏰</button><button class="icon-btn" id="btn-chat-modal" title="開啟訓練家聊天欄">💬</button><button class="icon-btn" id="btn-ui-theme" title="切換 UI 介面顏色">🎨</button><button class="icon-btn" id="btn-check-update" title="檢查遊戲更新" style="position:relative;">🔄<span id="update-dot" style="display:none;position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1px solid #fff;"></span></button><button class="icon-btn" id="btn-sound" title="音效開關">🔊</button></div>
@@ -6655,6 +6656,34 @@ html, body {
     }, 480);
   }
 
+  const FLY_DIVER_SET = new Set([
+    'froakie','frogadier','greninja','greninjaash','scyther','scizor','scizormega',
+    'rayquaza','rayquazamega','terarayquaza','salamence','salamencemega','charizard','charizardmegax','charizardmegay','charizardgmax','teracharizard',
+    'dragapult','dreepy','ceruledge','teraceruledge','gengar','gengarmega','gengargmax',
+    'absol','absolmega','weavile','cinderace','cinderacegmax','gallade','gallademega',
+    'aerodactyl','aerodactylmega','pidgeot','pidgeotmega','beedrill','beedrillmega',
+    'crobat','zeraora','koraidon','terakoraidon','miraidon','teramiraidon','talonflame','staraptor','hawalucha','noivern','corviknight','corviknightgmax'
+  ]);
+  const DIG_DIVER_SET = new Set([
+    'onix','steelix','steelixmega','diglett','dugtrio','excadrill','gible','gabite','garchomp','garchompmega','teragarchomp',
+    'krookodile','sandslash','torterra','hippowdon','sandaconda','sandacondagmax',
+    'swampert','swampertmega','donphan','rhyperior','tyranitar','tyranitarmega','flygon','nidoking','nidoqueen','mamoswine'
+  ]);
+  const GUARDIAN_SET = new Set([
+    'gardevoir','gardevoirmega','riolu','lucario','lucariomega','togekiss','corviknight','corviknightgmax',
+    'dragonite','teradragonite','latias','latiasmega','diancie','dianciemega','aggron','aggronmega',
+    'tinkaton','teratinkaton','aegislash','melmetal','melmetalgmax','goodra','snorlax','snorlaxgmax',
+    'blissey','lapras','laprasgmax','altaria','altariamega','hatterene','hatterenegmax','audinomega','slowbromega'
+  ]);
+
+  function getTacticalAiRole(u) {
+    if (!u) return 'standard';
+    if (DIG_DIVER_SET.has(u.species)) return 'dig';
+    if (FLY_DIVER_SET.has(u.species) || (u.front && u.types && u.types.some(t => t === 'flying' || t === 'ghost' || t === 'dark'))) return 'fly';
+    if (GUARDIAN_SET.has(u.species) || (u.front && u.types && u.types.some(t => t === 'steel' || t === 'fairy'))) return 'guardian';
+    return 'standard';
+  }
+
   function updateFighterBars(f) {
     const el = document.getElementById(`f-${f.side}-${f.slot}`);
     if (!el) return;
@@ -6688,6 +6717,7 @@ html, body {
     el.style.left = `${Math.round(pxX)}px`;
     el.style.top = `${Math.round(pxY)}px`;
     el.classList.toggle('walking', !!(f.isWalking && f.hp > 0 && !(f.statuses && f.statuses.stun > 0)));
+    el.classList.toggle('burrowing', !!(f.isBurrowing && f.hp > 0));
     el.classList.toggle('stunned-fx', !!((f.statuses && f.statuses.stun > 0) && f.hp > 0));
     if (f.hp <= 0) el.classList.add('dead');
   }
@@ -7439,36 +7469,86 @@ html, body {
       }
     }
 
-    // Continuous Real-Time Walking & Kiting (前排實時貼臉走動，後排靈活走位)
+    // Continuous Real-Time Walking, Burrowing & Backline Protection
     const walkDt = dtGame / 1000;
-    const diverSp = ['greninjaash','gengar','gengargmax','rayquaza','rayquazamega','dragapult','ceruledge','absol','absolmega','weavile','scizor','scizormega','gallade','gallademega','charizard','charizardmegax','koraidon','miraidon','salamencemega','cinderacegmax'];
+    const enemyInPlayerBack = aliveE.find(e => e.hp > 0 && Math.abs(e.posX || 0) >= 52);
+    const playerInEnemyBack = aliveP.find(p => p.hp > 0 && Math.abs(p.posX || 0) >= 52);
+
     aliveP.concat(aliveE).forEach(u => {
       if (u.hp <= 0) return;
       if (!u.statuses) u.statuses = {};
       if (u.statuses.stun > 0 || u.frozenTurns > 0) {
         u.isWalking = false;
+        u.isBurrowing = false;
         return;
       }
       const dir = u.side === 'player' ? 1 : -1;
       const foes = u.side === 'player' ? aliveE : aliveP;
-      if (foes.length === 0) { u.isWalking = false; return; }
-      const isDiver = (u.front || diverSp.includes(u.species)) && (u.types.some(t => ['flying','ghost','dark'].includes(t)) || diverSp.includes(u.species));
+      const allies = u.side === 'player' ? aliveP : aliveE;
+      if (foes.length === 0) { u.isWalking = false; u.isBurrowing = false; return; }
 
-      if (u.front || isDiver) {
-        // Frontline / Diver: continuously walk toward enemy front (or backline for divers)
-        const desiredList = isDiver && foes.some(f => !f.front) ? foes.filter(f => !f.front) : (foes.some(f => f.front) ? foes.filter(f => f.front) : foes);
+      const aiRole = getTacticalAiRole(u);
+      const backThreat = u.side === 'player' ? enemyInPlayerBack : playerInEnemyBack;
+      const hasBackAllies = allies.some(a => !a.front && a.hp > 0 && a !== u);
+
+      if (aiRole === 'guardian' && backThreat && hasBackAllies) {
+        // 飛回己方後排保護隊友！
+        if (!u._protectingBack) {
+          u._protectingBack = true;
+          spawnFloatingText(u, '🛡️ 飛護後排!', 'shield');
+          allies.filter(a => !a.front && a.hp > 0).forEach(ba => {
+            ba.shield = Math.max(ba.shield || 0, Math.round(ba.maxHp * 0.14));
+            updateFighterBars(ba);
+          });
+        }
+        const targetX = -dir * 26;
+        const targetY = (backThreat.posY || 0);
+        const curX = u.posX || 0;
+        const curY = u.posY || 0;
+        u.posX = curX + Math.max(-32, Math.min(32, (targetX - curX) * 3.0)) * walkDt;
+        u.posY = curY + Math.max(-24, Math.min(24, (targetY - curY) * 3.0)) * walkDt;
+        u.isWalking = Math.abs(targetX - curX) > 4 || Math.abs(targetY - curY) > 4;
+        u.isBurrowing = false;
+      } else if (aiRole === 'dig' || aiRole === 'fly') {
+        u._protectingBack = false;
+        const hasBackFoes = foes.some(f => !f.front);
+        const desiredList = hasBackFoes ? foes.filter(f => !f.front) : (foes.some(f => f.front) ? foes.filter(f => f.front) : foes);
         const tgt = desiredList[Math.min(desiredList.length - 1, (u.slot || 0) % desiredList.length)];
-        const targetX = dir * (isDiver ? 78 : 54);
+        const targetX = dir * (hasBackFoes ? 82 : 56);
         const laneDiffY = ((tgt ? (tgt.slot % 3) : 1) - ((u.slot || 0) % 3)) * 16;
         const curX = u.posX || 0;
         const curY = u.posY || 0;
-        const stepX = Math.max(-24, Math.min(24, (targetX - curX) * 1.9)) * walkDt;
-        const stepY = Math.max(-18, Math.min(18, (laneDiffY - curY) * 2.2)) * walkDt;
-        u.posX = curX + stepX;
-        u.posY = curY + stepY;
+        const spdFactor = aiRole === 'dig' ? 2.4 : 2.1;
+        u.posX = curX + Math.max(-28, Math.min(28, (targetX - curX) * spdFactor)) * walkDt;
+        u.posY = curY + Math.max(-20, Math.min(20, (laneDiffY - curY) * 2.4)) * walkDt;
+        u.isWalking = Math.abs(targetX - curX) > 4 || Math.abs(laneDiffY - curY) > 4;
+        if (aiRole === 'dig') {
+          const nowBurrow = Math.abs(targetX - curX) > 18;
+          if (nowBurrow && !u._digNotified) {
+            u._digNotified = true;
+            spawnFloatingText(u, '🕳️ 鑽地潛行!', 'status');
+          } else if (!nowBurrow && u.isBurrowing) {
+            spawnFloatingText(u, '💥 破土突襲!', 'status');
+          }
+          u.isBurrowing = nowBurrow;
+        } else {
+          u.isBurrowing = false;
+        }
+      } else if (u.front) {
+        u._protectingBack = false;
+        u.isBurrowing = false;
+        const desiredList = foes.some(f => f.front) ? foes.filter(f => f.front) : foes;
+        const tgt = desiredList[Math.min(desiredList.length - 1, (u.slot || 0) % desiredList.length)];
+        const targetX = dir * 54;
+        const laneDiffY = ((tgt ? (tgt.slot % 3) : 1) - ((u.slot || 0) % 3)) * 16;
+        const curX = u.posX || 0;
+        const curY = u.posY || 0;
+        u.posX = curX + Math.max(-24, Math.min(24, (targetX - curX) * 1.9)) * walkDt;
+        u.posY = curY + Math.max(-18, Math.min(18, (laneDiffY - curY) * 2.2)) * walkDt;
         u.isWalking = Math.abs(targetX - curX) > 3 || Math.abs(laneDiffY - curY) > 3;
       } else {
-        // Backline Ranged: strafe / kite smoothly vertically and keep safe distance
+        u._protectingBack = false;
+        u.isBurrowing = false;
         u.kitePhase = (u.kitePhase || 0) + walkDt * (1.8 + (u.spd || 100) * 0.006);
         const enemyClose = foes.some(f => Math.abs(f.posX || 0) > 35);
         const targetX = enemyClose ? (-dir * 12) : (dir * 6);
@@ -7477,11 +7557,13 @@ html, body {
         u.posY = (u.posY || 0) + (targetY - (u.posY || 0)) * Math.min(1, walkDt * 3.5);
         u.isWalking = true;
       }
+
       const uEl = document.getElementById(`f-${u.side}-${u.slot}`);
       if (uEl) {
         uEl.style.left = `${Math.round(u.posX || 0)}px`;
         uEl.style.top = `${Math.round(u.posY || 0)}px`;
         uEl.classList.toggle('walking', !!u.isWalking);
+        uEl.classList.toggle('burrowing', !!u.isBurrowing);
       }
     });
 
@@ -7524,14 +7606,21 @@ html, body {
       const allies = actor.side === 'player' ? curAliveP : curAliveE;
       if (foes.length === 0) break;
 
-      const diverTypes = ['flying', 'ghost', 'dark'];
-      const diverSpecies = ['greninjaash','gengar','gengargmax','rayquaza','rayquazamega','dragapult','ceruledge','absol','absolmega','weavile','scizor','scizormega','gallade','gallademega','charizard','charizardmegax','koraidon','miraidon','salamencemega','cinderacegmax'];
-      const isDiver = (actor.front || diverSpecies.includes(actor.species)) && (actor.types.some(t => diverTypes.includes(t)) || diverSpecies.includes(actor.species));
+      const actorAi = getTacticalAiRole(actor);
+      const isDiver = actorAi === 'fly' || actorAi === 'dig';
       const frontFoes = foes.filter(f => f.front);
       const backFoes = foes.filter(f => !f.front);
       let poolTargets = frontFoes.length > 0 ? frontFoes : foes;
-      if (isDiver && backFoes.length > 0) {
+      if (actorAi === 'guardian') {
+        const intruders = foes.filter(f => Math.abs(f.posX || 0) >= 48);
+        if (intruders.length > 0) poolTargets = intruders;
+      } else if (isDiver && backFoes.length > 0) {
         poolTargets = backFoes;
+      }
+      // If an enemy guardian is protecting their backline, intercepting guardian draws aggro!
+      if (isDiver) {
+        const enemyGuard = foes.find(f => f._protectingBack && f.hp > 0);
+        if (enemyGuard) poolTargets = [enemyGuard];
       }
       // Pick closest target when front is cleared or standard
       const sortedTargets = [...poolTargets].sort((a, b) => Math.abs((a.slot || 0) - (actor.slot || 0)) - Math.abs((b.slot || 0) - (actor.slot || 0)));
@@ -7550,9 +7639,9 @@ html, body {
 
       if (actor.side === 'player' && activeBattle.isPvp && !activeBattle.pvpAuto) {
         const sk = actor.builtInSkills;
-    const diverSpeciesEx = ['greninjaash','gengar','gengargmax','rayquaza','rayquazamega','dragapult','ceruledge','absol','absolmega','weavile','scizor','scizormega','gallade','gallademega','charizard','charizardmegax','koraidon','miraidon','salamencemega','cinderacegmax'];
-    const isDiverEx = (actor.front || diverSpeciesEx.includes(actor.species)) && (actor.types.some(t => ['flying','ghost','dark'].includes(t)) || diverSpeciesEx.includes(actor.species));
-    const isMeleeDash = actor.front || isDiverEx;
+    const exRole = getTacticalAiRole(actor);
+    const isDiverEx = exRole === 'fly' || exRole === 'dig';
+    const isMeleeDash = actor.front || isDiverEx || exRole === 'guardian';
     const actorElDash = document.getElementById(`f-${actor.side}-${actor.slot}`);
     const targetElDash = primaryTarget ? document.getElementById(`f-${primaryTarget.side}-${primaryTarget.slot}`) : null;
     if (actorElDash && targetElDash && isMeleeDash) {
@@ -13378,7 +13467,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v2.9.1';
+  const GAME_VERSION = 'v2.9.2';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
