@@ -4374,7 +4374,7 @@ html, body {
     const BATTLE_MEL = [659,784,880,784, 987,880,784,659, 587,659,784,987, 1046,987,880,784];
     const BATTLE_BAS = [164,164,196,220, 164,164,246,220, 146,146,196,220, 261,246,220,196];
     bgmTimer = setInterval(() => {
-      if (!state || !state.settings || state.settings.bgm === false) return;
+      if (!state || !state.settings || state.settings.bgm === false || window._vocalBgmActive) return;
       if (!audioCtx || audioCtx.state !== 'running') return;
       const mode = activeBattle ? 'battle' : 'route';
       if (mode !== bgmCurrentMode) { bgmCurrentMode = mode; bgmStep = 0; }
@@ -14257,7 +14257,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v3.2.2';
+  const GAME_VERSION = 'v3.2.3';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
@@ -16142,22 +16142,98 @@ html, body {
   };
   document.addEventListener('pointerdown', ensureBgmRunning);
   document.addEventListener('keydown', ensureBgmRunning);
+  const VOCAL_YT_TRACKS = [
+    { id: 'xxttjs3Md2Q', name: '🎤 The Journey Starts Today（旅途主題曲・官方原唱）' },
+    { id: 'fCkeLBGSINs', name: '🎤 Pokémon Theme - Gotta Catch \'Em All（Jason Paige 原唱）' },
+    { id: 'xWfHsLXo5s8', name: '🎤 Becoming Me（地平線主題曲・官方原唱）' },
+    { id: 'iqvBT9fSEHw', name: '🎤 Together Forever（經典原唱完整版）' },
+    { id: 'xMk8wuw7nek', name: '🎤 Original PokéRap（經典原唱）' }
+  ];
+
+  function playVocalYouTube(vid, title) {
+    const dock = document.getElementById('vocal-bgm-dock');
+    const ytWrap = document.getElementById('vocal-yt-wrap');
+    const ytFrame = document.getElementById('vocal-yt-iframe');
+    const locAud = document.getElementById('vocal-local-audio');
+    const ttl = document.getElementById('vocal-dock-title');
+    if (!dock || !ytFrame || !ytWrap) return;
+    window._vocalBgmActive = true;
+    if (locAud) { locAud.pause(); locAud.style.display = 'none'; }
+    ytWrap.style.display = 'block';
+    ytFrame.src = `https://www.youtube.com/embed/${vid}?autoplay=1&loop=1&playlist=${vid}`;
+    if (ttl) ttl.textContent = title || '🎤 真人原唱播放中';
+    dock.style.display = 'block';
+  }
+
+  document.getElementById('btn-vocal-min')?.addEventListener('click', () => {
+    const w = document.getElementById('vocal-yt-wrap');
+    if (w) w.style.display = w.style.display === 'none' ? 'block' : 'none';
+  });
+  document.getElementById('btn-vocal-stop')?.addEventListener('click', () => {
+    const dock = document.getElementById('vocal-bgm-dock');
+    const ytFrame = document.getElementById('vocal-yt-iframe');
+    const locAud = document.getElementById('vocal-local-audio');
+    window._vocalBgmActive = false;
+    if (ytFrame) ytFrame.src = '';
+    if (locAud) locAud.pause();
+    if (dock) dock.style.display = 'none';
+  });
+
   document.getElementById('btn-bgm')?.addEventListener('click', () => {
     ensureBgmRunning();
     const curOn = state.settings.bgm !== false;
     const curTr = state.settings.bgmTrack || 'auto';
     openModal(`
-      <h3 style="margin:0 0 8px;color:#fde047;">🎵 Pokémon 背景音樂點唱機</h3>
-      <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:10px;">非戰鬥時會自動播放冒險主題曲，進入戰鬥時自動切換熱血對戰曲！</div>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <button class="btn ${curOn?'btn-green':'btn-red'} btn-sm" style="flex:1;" id="btn-bgm-toggle">${curOn ? '🔊 音樂：已開啟（點擊關閉）' : '🔇 音樂：已關閉（點擊開啟）'}</button>
+      <h3 style="margin:0 0 8px;color:#fde047;">🎵 Pokémon 真人原唱點唱機</h3>
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">點擊下方官方原唱歌曲即可一邊玩一邊聽真人唱歌（會自動暫停 8-bit 純音樂），亦支援載入你自己電腦／手機嘅 MP3／M4A！</div>
+      <div style="font-size:11px;font-weight:800;color:#fde047;margin-bottom:5px;">🎤 官方真人演唱曲目（YouTube 直連）：</div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
+        ${VOCAL_YT_TRACKS.map(v => `<button class="btn btn-gold btn-sm" data-play-yt="${v.id}" data-yt-name="${escHtml(v.name)}">${v.name}</button>`).join('')}
       </div>
-      <div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">選擇非戰鬥背景曲目：</div>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <button class="btn btn-sm ${curTr==='auto'?'btn-gold':''}" data-bgm-tr="auto">🔀 全部曲目自動輪播</button>
-        ${IDLE_BGM_TRACKS.map(t => `<button class="btn btn-sm ${curTr===t.id?'btn-gold':''}" data-bgm-tr="${t.id}">🎶 ${t.name}</button>`).join('')}
+      <div style="padding:8px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid #38bdf8;margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:4px;">📁 載入你本機嘅歌曲（MP3 / M4A / WAV）：</div>
+        <input type="file" id="inp-local-bgm" accept="audio/*" multiple style="font-size:11px;color:#e2e8f0;width:100%;">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button class="btn ${curOn?'btn-green':'btn-red'} btn-sm" style="flex:1;" id="btn-bgm-toggle">${curOn ? '🎹 8-bit 音效／純音樂：已開' : '🔇 8-bit 純音樂：已關'}</button>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn btn-sm ${curTr==='auto'?'btn-cyan':''}" data-bgm-tr="auto">🔀 8-bit 輪播</button>
+        ${IDLE_BGM_TRACKS.map(t => `<button class="btn btn-sm ${curTr===t.id?'btn-cyan':''}" data-bgm-tr="${t.id}">🎹 ${t.name.split('（')[0]}</button>`).join('')}
       </div>
     `);
+    document.querySelectorAll('[data-play-yt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playVocalYouTube(btn.dataset.playYt, btn.dataset.ytName);
+        closeModal();
+        toast('🎤 已啟動真人原唱播放器！');
+      });
+    });
+    document.getElementById('inp-local-bgm')?.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const dock = document.getElementById('vocal-bgm-dock');
+      const ytWrap = document.getElementById('vocal-yt-wrap');
+      const ytFrame = document.getElementById('vocal-yt-iframe');
+      const locAud = document.getElementById('vocal-local-audio');
+      const ttl = document.getElementById('vocal-dock-title');
+      window._vocalBgmActive = true;
+      if (ytFrame) ytFrame.src = '';
+      if (ytWrap) ytWrap.style.display = 'none';
+      let fIdx = 0;
+      const playIdx = (i) => {
+        fIdx = i % files.length;
+        locAud.src = URL.createObjectURL(files[fIdx]);
+        if (ttl) ttl.textContent = '🎵 ' + files[fIdx].name;
+        locAud.play().catch(()=>{});
+      };
+      locAud.onended = () => playIdx(fIdx + 1);
+      locAud.style.display = 'block';
+      dock.style.display = 'block';
+      playIdx(0);
+      closeModal();
+      toast(`🎶 已載入 ${files.length} 首本機音樂並開始播放！`);
+    });
     document.getElementById('btn-bgm-toggle')?.addEventListener('click', () => {
       state.settings.bgm = state.settings.bgm === false ? true : false;
       saveState();
@@ -17026,6 +17102,19 @@ html, body {
     </div>
     <div id="gacha-cs-txt" style="margin-top:24px;font-size:16px;font-weight:900;color:#fef08a;letter-spacing:1px;">✨ 正在連結星際召喚陣...</div>
     <button class="btn btn-sm" id="btn-skip-gacha-cs" style="margin-top:18px;opacity:0.85;">⏭️ 跳過動畫</button>
+  </div>
+  <div id="vocal-bgm-dock" style="display:none;position:fixed;bottom:14px;right:14px;z-index:9500;width:270px;background:rgba(15,23,42,0.95);border:1.5px solid #fde047;border-radius:12px;padding:8px;box-shadow:0 8px 26px rgba(0,0,0,0.65);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+      <span id="vocal-dock-title" style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">🎤 真人原唱播放中</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-sm" id="btn-vocal-min" style="padding:1px 6px;font-size:10px;">➖</button>
+        <button class="btn btn-red btn-sm" id="btn-vocal-stop" style="padding:1px 6px;font-size:10px;">✕</button>
+      </div>
+    </div>
+    <div id="vocal-yt-wrap" style="display:none;">
+      <iframe id="vocal-yt-iframe" width="100%" height="142" style="border:0;border-radius:8px;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+    <audio id="vocal-local-audio" controls style="display:none;width:100%;height:32px;margin-top:4px;"></audio>
   </div>
 </body>
 </html>
