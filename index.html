@@ -527,11 +527,15 @@ html, body {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
   padding: 2px 3px 4px; border-radius: 10px;
   background: transparent; border: none;
-  left: 0px; transition: transform 0.2s ease, left 0.35s ease, opacity 0.3s;
+  left: 0px; top: 0px; transition: transform 0.18s ease, left 0.18s linear, top 0.2s linear, opacity 0.45s ease;
 }
 .fighter-slot.depth-back { transform: scale(1); z-index: 2; }
 .fighter-slot.depth-front { transform: scale(1); z-index: 5; }
-.fighter-slot.dead { opacity: 0.22; filter: grayscale(1); }
+.fighter-slot.dead { opacity: 0 !important; transform: scale(0.82); pointer-events: none; filter: grayscale(1); }
+.fighter-slot.walking .fighter-img-box { animation: walkBob 0.36s ease-in-out infinite alternate; }
+@keyframes walkBob { 0% { transform: translateY(0px); } 100% { transform: translateY(-3px); } }
+.arena-wrap { transition: opacity 0.38s ease; }
+.arena-wrap.arena-fading { opacity: 0.18; }
 .fighter-slot.attacking-r { transform: translateX(18px) scale(1.12); z-index: 9; }
 .fighter-slot.attacking-l { transform: translateX(-18px) scale(1.12); z-index: 9; }
 .fighter-slot.hit-flash-l { animation: hitKnockL 0.32s ease; }
@@ -1680,7 +1684,7 @@ html, body {
         <div class="pokeball-dot" id="hud-hero-ico" style="display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#2d2254,#14122d);"></div>
         <div class="trainer-info">
           <h1 id="hud-hero-name">寶可夢：神殿遠征</h1>
-          <div class="power-txt">⚔️ 總戰力 <span id="hud-power">0</span> <span class="rarity-badge rb-SSR" id="hud-hero-lv-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看主角等級與技能樹">🎓 Lv.1</span><span class="rarity-badge rb-UR" id="hud-vip-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看 VIP 特權">VIP 0</span> <span id="hud-online-pill" style="font-size:9.5px;color:#34d399;font-weight:800;margin-left:4px;cursor:pointer;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);" title="點擊查看目前在線玩家">🟢 1人</span> <span id="hud-ver-badge" style="font-size:9.5px;color:#94a3b8;margin-left:3px;cursor:pointer;" title="點擊檢查更新">v2.7.7</span></div>
+          <div class="power-txt">⚔️ 總戰力 <span id="hud-power">0</span> <span class="rarity-badge rb-SSR" id="hud-hero-lv-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看主角等級與技能樹">🎓 Lv.1</span><span class="rarity-badge rb-UR" id="hud-vip-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看 VIP 特權">VIP 0</span> <span id="hud-online-pill" style="font-size:9.5px;color:#34d399;font-weight:800;margin-left:4px;cursor:pointer;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);" title="點擊查看目前在線玩家">🟢 1人</span> <span id="hud-ver-badge" style="font-size:9.5px;color:#94a3b8;margin-left:3px;cursor:pointer;" title="點擊檢查更新">v2.9.1</span></div>
         </div>
       </div>
       <div style="display:flex;gap:5px;align-items:center;"><button class="icon-btn" id="btn-top-leaderboard" title="開啟全服排行榜">🏆</button><button class="icon-btn" id="btn-friends-modal" title="好友名單與私聊" style="position:relative;">👥<span id="friends-badge" style="display:none;position:absolute;top:-3px;right:-3px;background:#ef4444;color:#fff;font-size:9px;font-weight:900;border-radius:999px;padding:0 4px;line-height:13px;">0</span></button><button class="icon-btn" id="btn-guild-modal" title="公會系統">🏰</button><button class="icon-btn" id="btn-chat-modal" title="開啟訓練家聊天欄">💬</button><button class="icon-btn" id="btn-ui-theme" title="切換 UI 介面顏色">🎨</button><button class="icon-btn" id="btn-check-update" title="檢查遊戲更新" style="position:relative;">🔄<span id="update-dot" style="display:none;position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1px solid #fff;"></span></button><button class="icon-btn" id="btn-sound" title="音效開關">🔊</button></div>
@@ -1745,7 +1749,16 @@ html, body {
           </div>
           <div id="enemy-npc-slot"></div>
         </div>
-        <div class="pvp-manual-bar" id="pvp-manual-bar">
+        <div id="arena-clear-strip" style="display:none;position:relative;z-index:18;margin-top:6px;padding:6px 10px;border-radius:9px;background:linear-gradient(90deg,rgba(6,78,59,0.92),rgba(15,23,42,0.94));border:1.5px solid #34d399;color:#ecfdf5;font-size:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div id="arena-clear-txt" style="font-weight:800;">🏆 勝利！</div>
+          <button class="btn btn-green btn-sm" id="btn-arena-skip-wait" style="padding:2px 8px;font-size:10px;">⏭️ 立即下一關</button>
+        </div>
+        <div style="height:4px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;margin-top:5px;">
+          <div id="arena-clear-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#34d399,#fde047);transition:width 0.1s linear;"></div>
+        </div>
+      </div>
+      <div class="pvp-manual-bar" id="pvp-manual-bar">
           <div style="font-size:11px;font-weight:900;color:#fef08a;" id="pvp-actor-lbl">⚔️ 等待我方行動</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;" id="pvp-action-btns"></div>
         </div>
@@ -3719,6 +3732,8 @@ html, body {
     }
     return { actives, passives, cfg };
   }
+  // === 10 隻 Boss／兌換限定 UR（抽蛋機無法抽出，只能透過打 Boss 捕捉／碎片或兌換商店取得） ===
+  const BOSS_ONLY_UR_IDS = ['eternatus','zacian','lugia','hooh','kyogre','groudon','urshifu','zygardecomplete','melmetalgmax','teraterapagos'];
   const GACHA_POOL_UR = ['mewtwo','rayquaza','zacian','koraidon','miraidon','ogerpon','eternatus','lugia','mew','suicune','hooh','celebi','kyogre','groudon','dialga','palkia','giratina','xerneas','yveltal','urshifu','terapagos','charizardmegax','charizardmegay','mewtwomegax','mewtwomegay','venusaurmega','blastoisemega','gengarmega','lucariomega','garchompmega','gardevoirmega'];
   const GACHA_POOL_SSR = ['charizard','blastoise','venusaur','meowscarada','skeledirge','quaquaval','dragonite','garchomp','dragapult','metagross','tyranitar','baxcalibur','gyarados','tinkaton','ceruledge','armarouge','alakazam','aerodactyl','sceptile','blaziken','swampert','milotic','salamence','torterra','infernape','empoleon','togekiss','hydreigon','volcarona','aegislash','goodra','incineroar','annihilape','kingambit','gholdengo','roaringmoon','ironvaliant'];
   const GACHA_POOL_SR = ['charmander','squirtle','bulbasaur','sprigatito','fuecoco','quaxly','pikachu','froakie','scorbunny','snorlax','umbreon','blissey','scizor','mimikyu','corviknight','dratini','gible','dreepy','vaporeon','jolteon','flareon','espeon','leafeon','glaceon','arcanine','machamp','lapras','ampharos','heracross','houndoom','aggron','flygon','absol','weavile','decidueye','toxtricity'];
@@ -3730,6 +3745,12 @@ html, body {
     else if (stg === 3 && !GACHA_POOL_SSR.includes(key)) GACHA_POOL_SSR.push(key);
     else if (stg === 2 && !GACHA_POOL_SR.includes(key)) GACHA_POOL_SR.push(key);
     else if (stg === 1 && !GACHA_POOL_R.includes(key)) GACHA_POOL_R.push(key);
+  });
+
+  [GACHA_POOL_UR, POOL_XY_MEGA, POOL_GMAX, POOL_TERA].forEach(arr => {
+    for (let i = arr.length - 1; i >= 0; i--) {
+      if (BOSS_ONLY_UR_IDS.includes(arr[i])) arr.splice(i, 1);
+    }
   });
 
   // =========================================================================
@@ -6282,6 +6303,9 @@ html, body {
     if (battleLoop) { clearTimeout(battleLoop); battleLoop = null; }
     if (pendingStageTimer) { clearTimeout(pendingStageTimer); pendingStageTimer = null; }
     activeBattle = null;
+    if (window._clearStripTimer) { clearInterval(window._clearStripTimer); window._clearStripTimer = null; }
+    const cs = document.getElementById('arena-clear-strip');
+    if (cs) cs.style.display = 'none';
     const pBar = document.getElementById('pvp-manual-bar');
     if (pBar) pBar.classList.remove('show');
     updateBattleControlButtons();
@@ -6659,7 +6683,11 @@ html, body {
       stRow.innerHTML = chips.join('');
     }
     const dir = f.side === 'player' ? 1 : -1;
-    el.style.left = `${dir * (f.advSteps || 0) * 10}px`;
+    const pxX = typeof f.posX === 'number' ? f.posX : (dir * (f.advSteps || 0) * 10);
+    const pxY = typeof f.posY === 'number' ? f.posY : 0;
+    el.style.left = `${Math.round(pxX)}px`;
+    el.style.top = `${Math.round(pxY)}px`;
+    el.classList.toggle('walking', !!(f.isWalking && f.hp > 0 && !(f.statuses && f.statuses.stun > 0)));
     el.classList.toggle('stunned-fx', !!((f.statuses && f.statuses.stun > 0) && f.hp > 0));
     if (f.hp <= 0) el.classList.add('dead');
   }
@@ -7278,8 +7306,8 @@ html, body {
     }
     appendBattleLog(`<span style="color:#7dd3fc">${weather.ico} ${isFixedWeather ? '🔒 道館固定場地' : '本場天氣／場地'}：【${weather.name}】— ${weather.desc}</span>`);
     if (npc) appendBattleLog(`<span style="color:#fda4af">😈 【${npc.name}】在右方觀戰干擾：${npc.debuffTxt}！</span>`);
-    pList.forEach((f, idx) => { f.atb = Math.min(70, 12 + idx * 7 + Math.random() * 14); f.advSteps = 0; });
-    eList.forEach((f, idx) => { f.atb = Math.min(65, 8 + idx * 7 + Math.random() * 14); f.advSteps = 0; });
+    pList.forEach((f, idx) => { f.atb = Math.min(70, 12 + idx * 7 + Math.random() * 14); f.advSteps = 0; f.posX = 0; f.posY = 0; f.kitePhase = idx * 1.3; });
+    eList.forEach((f, idx) => { f.atb = Math.min(65, 8 + idx * 7 + Math.random() * 14); f.advSteps = 0; f.posX = 0; f.posY = 0; f.kitePhase = idx * 1.5; });
     activeBattle = {
       config,
       npc,
@@ -7308,6 +7336,10 @@ html, body {
       ? (isFixedWeather ? `${weather.desc}｜剋制/被剋 -5%` : `${weather.desc}｜被剋屬性 -5%`)
       : weather.desc;
     if (wp) wp.textContent = `${isFixedWeather ? '🔒' : ''}${weather.ico} ${weather.name}${weather.types.length ? '（' + wNote + '）' : ''}`;
+    if (arenaWrap) {
+      arenaWrap.classList.add('arena-fading');
+      setTimeout(() => arenaWrap.classList.remove('arena-fading'), 60);
+    }
     renderBattlefield(pList, eList);
     if (cp) { cp.textContent = '🔥 0 連擊'; cp.classList.remove('show'); }
     updateBattleControlButtons();
@@ -7406,6 +7438,52 @@ html, body {
         appendBattleLog(`<strong style="color:#fda4af">${nsup.ico} 【${activeBattle.npc.name}】丟出 Lv.${nsup.lv} ${nsup.name} 支援敵陣！（敵方${nsup.desc}）</strong>`);
       }
     }
+
+    // Continuous Real-Time Walking & Kiting (前排實時貼臉走動，後排靈活走位)
+    const walkDt = dtGame / 1000;
+    const diverSp = ['greninjaash','gengar','gengargmax','rayquaza','rayquazamega','dragapult','ceruledge','absol','absolmega','weavile','scizor','scizormega','gallade','gallademega','charizard','charizardmegax','koraidon','miraidon','salamencemega','cinderacegmax'];
+    aliveP.concat(aliveE).forEach(u => {
+      if (u.hp <= 0) return;
+      if (!u.statuses) u.statuses = {};
+      if (u.statuses.stun > 0 || u.frozenTurns > 0) {
+        u.isWalking = false;
+        return;
+      }
+      const dir = u.side === 'player' ? 1 : -1;
+      const foes = u.side === 'player' ? aliveE : aliveP;
+      if (foes.length === 0) { u.isWalking = false; return; }
+      const isDiver = (u.front || diverSp.includes(u.species)) && (u.types.some(t => ['flying','ghost','dark'].includes(t)) || diverSp.includes(u.species));
+
+      if (u.front || isDiver) {
+        // Frontline / Diver: continuously walk toward enemy front (or backline for divers)
+        const desiredList = isDiver && foes.some(f => !f.front) ? foes.filter(f => !f.front) : (foes.some(f => f.front) ? foes.filter(f => f.front) : foes);
+        const tgt = desiredList[Math.min(desiredList.length - 1, (u.slot || 0) % desiredList.length)];
+        const targetX = dir * (isDiver ? 78 : 54);
+        const laneDiffY = ((tgt ? (tgt.slot % 3) : 1) - ((u.slot || 0) % 3)) * 16;
+        const curX = u.posX || 0;
+        const curY = u.posY || 0;
+        const stepX = Math.max(-24, Math.min(24, (targetX - curX) * 1.9)) * walkDt;
+        const stepY = Math.max(-18, Math.min(18, (laneDiffY - curY) * 2.2)) * walkDt;
+        u.posX = curX + stepX;
+        u.posY = curY + stepY;
+        u.isWalking = Math.abs(targetX - curX) > 3 || Math.abs(laneDiffY - curY) > 3;
+      } else {
+        // Backline Ranged: strafe / kite smoothly vertically and keep safe distance
+        u.kitePhase = (u.kitePhase || 0) + walkDt * (1.8 + (u.spd || 100) * 0.006);
+        const enemyClose = foes.some(f => Math.abs(f.posX || 0) > 35);
+        const targetX = enemyClose ? (-dir * 12) : (dir * 6);
+        const targetY = Math.sin(u.kitePhase) * 12;
+        u.posX = (u.posX || 0) + (targetX - (u.posX || 0)) * Math.min(1, walkDt * 3.0);
+        u.posY = (u.posY || 0) + (targetY - (u.posY || 0)) * Math.min(1, walkDt * 3.5);
+        u.isWalking = true;
+      }
+      const uEl = document.getElementById(`f-${u.side}-${u.slot}`);
+      if (uEl) {
+        uEl.style.left = `${Math.round(u.posX || 0)}px`;
+        uEl.style.top = `${Math.round(u.posY || 0)}px`;
+        uEl.classList.toggle('walking', !!u.isWalking);
+      }
+    });
 
     // Advance ALL alive units' real-time action gauges simultaneously
     const allAlive = aliveP.concat(aliveE);
@@ -7680,6 +7758,7 @@ html, body {
         const kbChance = powerLevel === 'ult' ? (hasKbType ? 0.42 : 0.24) : (powerLevel === 'skill' ? (hasKbType ? 0.28 : 0.14) : 0);
         if (target.hp > 0 && kbChance > 0 && Math.random() < kbChance) {
           target.advSteps = Math.max(-2, (target.advSteps || 0) - 2);
+          target.posX = (target.posX || 0) - (target.side === 'player' ? 1 : -1) * 38;
           target.atb = Math.max(0, (target.atb || 0) - 35);
           spawnFloatingText(target, '💨 擊退!', 'status');
           if (Math.random() < 0.38) {
@@ -7793,6 +7872,54 @@ html, body {
   // Adventure Battle Trigger (World & Stage + Difficulty + Dynamic Reward & XP Formula)
   let loopFarmLock = false;
   let settlementCountdownTimer = null;
+  function showInlineClearStrip(summaryText, onReady) {
+    const strip = document.getElementById('arena-clear-strip');
+    const txt = document.getElementById('arena-clear-txt');
+    const bar = document.getElementById('arena-clear-bar');
+    const skipBtn = document.getElementById('btn-arena-skip-wait');
+    if (window._clearStripTimer) { clearInterval(window._clearStripTimer); window._clearStripTimer = null; }
+    const autoGo = !!(state.settings.autoNext || loopFarmLock);
+    if (!strip || !txt || !bar) {
+      if (autoGo) pendingStageTimer = setTimeout(() => { pendingStageTimer = null; if (onReady) onReady(); }, 2000);
+      return;
+    }
+    strip.style.display = 'block';
+    txt.textContent = summaryText + (autoGo ? ' ｜ 準備進入下一關...' : ' ｜ 已完成');
+    bar.style.width = autoGo ? '0%' : '100%';
+    if (skipBtn) {
+      skipBtn.style.display = autoGo ? 'inline-block' : 'none';
+      skipBtn.onclick = () => {
+        if (window._clearStripTimer) { clearInterval(window._clearStripTimer); window._clearStripTimer = null; }
+        strip.style.display = 'none';
+        const aw = document.getElementById('arena-wrap');
+        if (aw) {
+          aw.classList.add('arena-fading');
+          setTimeout(() => { if (onReady) onReady(); }, 260);
+        } else {
+          if (onReady) onReady();
+        }
+      };
+    }
+    if (!autoGo) return;
+    let pct = 0;
+    window._clearStripTimer = setInterval(() => {
+      pct += 5;
+      bar.style.width = Math.min(100, pct) + '%';
+      if (pct >= 100) {
+        clearInterval(window._clearStripTimer);
+        window._clearStripTimer = null;
+        strip.style.display = 'none';
+        const aw = document.getElementById('arena-wrap');
+        if (aw) {
+          aw.classList.add('arena-fading');
+          setTimeout(() => { if (onReady) onReady(); }, 260);
+        } else {
+          if (onReady) onReady();
+        }
+      }
+    }, 105);
+  }
+
   function openStageClearSettlementModal(info) {
     if (settlementCountdownTimer) { clearInterval(settlementCountdownTimer); settlementCountdownTimer = null; }
     const sp = POKEDEX[info.dropSp];
@@ -8144,14 +8271,13 @@ html, body {
             }, 1400);
             return;
           }
-          if (state.settings.autoNext || loopFarmLock) {
-            pendingStageTimer = setTimeout(() => {
-              pendingStageTimer = null;
+          showInlineClearStrip(`🏆 ${info.code} 勝利！+${goldR.toLocaleString()}🪙 +${gemR}💎 +${candyR}🍬`, () => {
+            if (state.settings.autoNext || loopFarmLock) {
               if (!activeBattle && document.getElementById('tab-adventure').classList.contains('active')) {
                 launchAdventureStage();
               }
-            }, 2500);
-          }
+            }
+          });
         } else {
           const prevN = Math.max(1, N - 1);
           const prevInfo = getWorldStageInfo(prevN);
@@ -9680,7 +9806,7 @@ html, body {
           const sp = POKEDEX[r.spId];
           return `
             <div class="poke-card rarity-${sp.rarity}">
-              <span class="rarity-badge rb-${sp.rarity}" style="position:absolute;top:4px;right:4px;">${sp.rarity}</span>
+              <span class="rarity-badge rb-${sp.rarity}" style="position:absolute;top:4px;right:4px;">${sp.rarity}${BOSS_ONLY_UR_IDS.includes(id)?'👑':''}</span>
               <div class="sprite-wrap">${getSpriteHtml(r.spId)}</div>
               <div class="p-name">${sp.name}</div>
               <div class="p-sub">${r.dup ? `轉為 +${r.shardGain} 碎片` : '✨ 新夥伴'}</div>
@@ -9834,7 +9960,7 @@ html, body {
     if (state.res.gems < cost) { toast(`鑽石不足（需要 ${cost.toLocaleString()} 💎）！`); return; }
     state.res.gems -= cost;
     const allowedTypes = ELEM_GACHA_MAP[selectedElemGacha] || ['fire'];
-    const pool = ALL_SPECIES_KEYS.filter(k => !POKEDEX[k].shiny && POKEDEX[k].types.some(t => allowedTypes.includes(t)));
+    const pool = ALL_SPECIES_KEYS.filter(k => !POKEDEX[k].shiny && !BOSS_ONLY_UR_IDS.includes(k) && POKEDEX[k].types.some(t => allowedTypes.includes(t)));
     const poolUR = pool.filter(k => POKEDEX[k].rarity === 'UR');
     const poolSSR = pool.filter(k => POKEDEX[k].rarity === 'SSR');
     const poolSR = pool.filter(k => POKEDEX[k].rarity === 'SR');
@@ -10128,7 +10254,7 @@ html, body {
 
     if (bannerKey === 'diamond') {
       title = '🌟 高級球召喚（鑽石池）・獎池一覽';
-      note = '純隨機機率（無保底）；UR 機率 0.5%，抽中 UR/SSR 時有 65% 機率為心願單精靈。';
+      note = '純隨機機率（無保底）；部分傳說 UR（如無極汰那、蒼響、洛奇亞、完全體基格爾德等）僅限打 Boss 或兌換商店取得！';
       sectionsHtml =
         renderTierSection('UR 神獸', 'rb-UR', '1%', GACHA_POOL_UR, true) +
         renderTierSection('SSR 準神/終階', 'rb-SSR', '15%', GACHA_POOL_SSR, true) +
@@ -11396,6 +11522,10 @@ html, body {
         { id:'sh_zacian',   cat:'shard', name:'蒼響碎片 ×10',       sp:'zacian',    cur:'mazeCoin',     cost:140, desc:'迷宮幣兌換・UR 蒼響碎片' },
         { id:'sh_lugia',    cat:'shard', name:'洛奇亞碎片 ×10',     sp:'lugia',     cur:'mazeCoin',     cost:135, desc:'迷宮幣兌換・UR 海神洛奇亞碎片' },
         { id:'sh_hooh',     cat:'shard', name:'鳳王碎片 ×10',       sp:'hooh',      cur:'mazeCoin',     cost:135, desc:'迷宮幣兌換・UR 七彩鳳王碎片' },
+        { id:'sh_zygarde',  cat:'shard', name:'基格爾德完全體碎片 ×10', sp:'zygardecomplete', cur:'bossToken', cost:135, desc:'團戰幣兌換・UR Boss限定完全體碎片' },
+        { id:'sh_melmetal', cat:'shard', name:'極巨美錄梅塔碎片 ×10', sp:'melmetalgmax',    cur:'bossToken', cost:135, desc:'團戰幣兌換・UR Boss限定極巨碎片' },
+        { id:'sh_terap',    cat:'shard', name:'太晶太樂巴戈斯碎片 ×10', sp:'teraterapagos', cur:'ultraCrystal', cost:140, desc:'究級結晶兌換・UR 太晶神獸碎片' },
+        { id:'sh_urshifu',  cat:'shard', name:'武道熊師碎片 ×10',     sp:'urshifu',         cur:'mazeCoin',  cost:135, desc:'迷宮幣兌換・UR Boss限定武道熊師' },
         { id:'sh_garchomp', cat:'shard', name:'烈咬陸鯊碎片 ×10',   sp:'garchomp',      cur:'bossToken',    cost:80,  desc:'團戰幣兌換・SSR 準神烈咬陸鯊' },
         { id:'uc_chary',    cat:'shard', name:'超級噴火龍Y碎片 ×10',sp:'charizardmegay',cur:'ultraCrystal', cost:120, desc:'究級結晶兌換・UR 超級噴火龍Y碎片' },
         // 傳說攜帶道具 (12 件)
@@ -13248,7 +13378,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v2.7.7';
+  const GAME_VERSION = 'v2.9.1';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
