@@ -1755,7 +1755,7 @@ html, body {
           <div class="power-txt">⚔️ 總戰力 <span id="hud-power">0</span> <span class="rarity-badge rb-SSR" id="hud-hero-lv-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看主角等級與技能樹">🎓 Lv.1</span><span class="rarity-badge rb-UR" id="hud-vip-badge" style="cursor:pointer;margin-left:4px;" title="點擊查看 VIP 特權">VIP 0</span> <span id="hud-online-pill" style="font-size:9.5px;color:#34d399;font-weight:800;margin-left:4px;cursor:pointer;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);" title="點擊查看目前在線玩家">🟢 1人</span> <span id="hud-ver-badge" style="font-size:9.5px;color:#94a3b8;margin-left:3px;cursor:pointer;" title="點擊檢查更新">v2.9.2</span></div>
         </div>
       </div>
-      <div style="display:flex;gap:5px;align-items:center;"><button class="icon-btn" id="btn-top-leaderboard" title="開啟全服排行榜">🏆</button><button class="icon-btn" id="btn-friends-modal" title="好友名單與私聊" style="position:relative;">👥<span id="friends-badge" style="display:none;position:absolute;top:-3px;right:-3px;background:#ef4444;color:#fff;font-size:9px;font-weight:900;border-radius:999px;padding:0 4px;line-height:13px;">0</span></button><button class="icon-btn" id="btn-guild-modal" title="公會系統">🏰</button><button class="icon-btn" id="btn-chat-modal" title="開啟訓練家聊天欄">💬</button><button class="icon-btn" id="btn-ui-theme" title="切換 UI 介面顏色">🎨</button><button class="icon-btn" id="btn-check-update" title="檢查遊戲更新" style="position:relative;">🔄<span id="update-dot" style="display:none;position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1px solid #fff;"></span></button><button class="icon-btn" id="btn-sound" title="音效開關">🔊</button></div>
+      <div style="display:flex;gap:5px;align-items:center;"><button class="icon-btn" id="btn-top-leaderboard" title="開啟全服排行榜">🏆</button><button class="icon-btn" id="btn-friends-modal" title="好友名單與私聊" style="position:relative;">👥<span id="friends-badge" style="display:none;position:absolute;top:-3px;right:-3px;background:#ef4444;color:#fff;font-size:9px;font-weight:900;border-radius:999px;padding:0 4px;line-height:13px;">0</span></button><button class="icon-btn" id="btn-guild-modal" title="公會系統">🏰</button><button class="icon-btn" id="btn-chat-modal" title="開啟訓練家聊天欄">💬</button><button class="icon-btn" id="btn-ui-theme" title="切換 UI 介面顏色">🎨</button><button class="icon-btn" id="btn-check-update" title="檢查遊戲更新" style="position:relative;">🔄<span id="update-dot" style="display:none;position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1px solid #fff;"></span></button><button class="icon-btn" id="btn-bgm" title="背景音樂開關">🎵</button><button class="icon-btn" id="btn-sound" title="音效開關">🔊</button></div>
     </div>
     <div class="res-bar">
       <div class="res-pill" id="pill-gold" title="點擊查看金幣作用" style="cursor:pointer;"><span class="ico">🪙</span><span id="res-gold">0</span><span style="font-size:9px;color:#fde68a;margin-left:2px;opacity:0.85;">?</span></div>
@@ -4326,12 +4326,101 @@ html, body {
       try { audioCtx.resume(); } catch(e) {}
     }
   }
-  function playSfx(kind) {
+  let bgmTimer = null;
+  let bgmStep = 0;
+  let bgmCurrentMode = 'route';
+  let lastAtkSfxAt = 0;
+
+  function playTone(freq, dur, type = 'square', vol = 0.04, delay = 0) {
+    if (!audioCtx || freq <= 0) return;
+    const t = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.01);
+  }
+
+  function startBgmLoop() {
+    if (bgmTimer) return;
+    const ROUTE_MEL = [523,659,784,659, 880,784,659,587, 523,587,659,784, 659,587,523,0];
+    const ROUTE_BAS = [261,0,392,0, 349,0,261,0, 220,0,293,0, 392,0,261,0];
+    const BATTLE_MEL = [659,784,880,784, 987,880,784,659, 587,659,784,987, 1046,987,880,784];
+    const BATTLE_BAS = [164,164,196,220, 164,164,246,220, 146,146,196,220, 261,246,220,196];
+    bgmTimer = setInterval(() => {
+      if (!state || !state.settings || state.settings.bgm === false) return;
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const mode = activeBattle ? 'battle' : 'route';
+      if (mode !== bgmCurrentMode) { bgmCurrentMode = mode; bgmStep = 0; }
+      const mel = mode === 'battle' ? BATTLE_MEL : ROUTE_MEL;
+      const bas = mode === 'battle' ? BATTLE_BAS : ROUTE_BAS;
+      const idx = bgmStep % mel.length;
+      const spd = mode === 'battle' ? 0.14 : 0.21;
+      if (mel[idx]) playTone(mel[idx], spd, mode === 'battle' ? 'square' : 'triangle', mode === 'battle' ? 0.024 : 0.022);
+      if (bas[idx]) playTone(bas[idx], spd * 0.9, 'triangle', 0.020);
+      bgmStep++;
+    }, activeBattle ? 175 : 240);
+  }
+
+  function refreshBgmTempo() {
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    if (state && state.settings && state.settings.bgm !== false) startBgmLoop();
+  }
+
+  function playSfx(kind, typeKey = '') {
     if (!state.settings.sound) return;
     initAudio();
     if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
     try {
       const now = audioCtx.currentTime;
+      if (kind === 'atk') {
+        const ts = performance.now();
+        if (ts - lastAtkSfxAt < 75) return;
+        lastAtkSfxAt = ts;
+        if (typeKey === 'electric') {
+          playTone(980, 0.05, 'square', 0.06, 0); playTone(1320, 0.06, 'square', 0.05, 0.04);
+        } else if (typeKey === 'water') {
+          playTone(420, 0.06, 'sine', 0.07, 0); playTone(680, 0.07, 'sine', 0.07, 0.04);
+        } else if (typeKey === 'fire') {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(240, now); o.frequency.exponentialRampToValueAtTime(95, now + 0.13);
+          g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.14);
+        } else if (typeKey === 'ice') {
+          playTone(1180, 0.06, 'sine', 0.06, 0); playTone(1560, 0.08, 'sine', 0.05, 0.04);
+        } else if (typeKey === 'psychic' || typeKey === 'ghost' || typeKey === 'dark') {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(640, now); o.frequency.linearRampToValueAtTime(360, now + 0.12);
+          g.gain.setValueAtTime(0.07, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.13);
+        } else if (typeKey === 'dragon') {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(160, now); o.frequency.linearRampToValueAtTime(340, now + 0.12);
+          g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.14);
+        } else {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(280, now); o.frequency.exponentialRampToValueAtTime(85, now + 0.09);
+          g.gain.setValueAtTime(0.10, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.10);
+        }
+        return;
+      }
+      if (kind === 'crit') {
+        playTone(1046, 0.06, 'square', 0.07, 0); playTone(1568, 0.09, 'square', 0.07, 0.05); return;
+      }
+      if (kind === 'break') {
+        playTone(520, 0.07, 'sawtooth', 0.09, 0); playTone(220, 0.14, 'square', 0.09, 0.05); return;
+      }
+      if (kind === 'heal') {
+        [523, 659, 784, 1046].forEach((f, idx) => playTone(f, 0.08, 'sine', 0.06, idx * 0.06)); return;
+      }
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
@@ -4347,10 +4436,11 @@ html, body {
         gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         osc.start(now); osc.stop(now + 0.16);
       } else if (kind === 'ult') {
+        [392, 523, 659, 987].forEach((f, idx) => playTone(f, 0.09, 'square', 0.07, idx * 0.05));
         osc.type = 'square'; osc.frequency.setValueAtTime(300, now);
         osc.frequency.linearRampToValueAtTime(880, now + 0.25);
-        gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.start(now); osc.stop(now + 0.35);
+        gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now); osc.stop(now + 0.32);
       } else if (kind === 'coin' || kind === 'gacha') {
         osc.type = 'sine'; osc.frequency.setValueAtTime(660, now);
         osc.frequency.setValueAtTime(990, now + 0.08);
@@ -6477,6 +6567,7 @@ html, body {
     const pBar = document.getElementById('pvp-manual-bar');
     if (pBar) pBar.classList.remove('show');
     updateBattleControlButtons();
+    refreshBgmTempo();
   }
 
   function buildPlayerFighters(mazeRelics = [], persistedRoster = null) {
@@ -7383,8 +7474,10 @@ html, body {
 
     if (isHeal) {
       spawnFloatingText(target, `+${dmg}`, 'heal');
+      playSfx('heal');
       return;
     }
+    playSfx(isCrit ? 'crit' : 'atk', typeKey);
 
     // Basic Attack: Melee Dash Lunge vs Ranged Light Step; Skill/Ult: Elemental Cast
     if (powerLevel === 'basic') {
@@ -7574,6 +7667,7 @@ html, body {
     if (cp) { cp.textContent = '🔥 0 連擊'; cp.classList.remove('show'); }
     updateBattleControlButtons();
 
+    refreshBgmTempo();
     runBattleTick();
   }
 
@@ -8181,6 +8275,7 @@ html, body {
             target.statuses.stun = 2.0;
             target.breakDebuffMs = 2000;
             spawnFloatingText(target, '💥 破防打斷! 受傷+40%', 'crit');
+            playSfx('break');
             appendBattleLog(`<strong style="color:#fde047">💥 【${actor.name}】擊破【${target.name}】蓄力護盾！大招被打斷，BOSS 暈眩 2 秒（受傷 +40%）！</strong>`);
           }
         }
@@ -12900,6 +12995,8 @@ html, body {
     document.getElementById('res-candy').textContent = state.res.candy.toLocaleString();
     document.getElementById('res-stone').textContent = state.res.evoStone.toLocaleString();
     document.getElementById('btn-sound').textContent = state.settings.sound ? '🔊' : '🔇';
+    const bgmBtn = document.getElementById('btn-bgm');
+    if (bgmBtn) bgmBtn.textContent = state.settings.bgm !== false ? '🎵' : '🔇';
     const tr = getTrainer();
     const hIco = document.getElementById('hud-hero-ico');
     const hNam = document.getElementById('hud-hero-name');
@@ -14136,7 +14233,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v3.2.0';
+  const GAME_VERSION = 'v3.2.1';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
@@ -16014,6 +16111,22 @@ html, body {
     showProtagonistModal();
   });
 
+  const unlockAudioOnce = () => {
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+    if (state && state.settings && state.settings.bgm !== false) startBgmLoop();
+  };
+  document.addEventListener('pointerdown', unlockAudioOnce, { once: true });
+  document.getElementById('btn-bgm')?.addEventListener('click', () => {
+    state.settings.bgm = state.settings.bgm === false ? true : false;
+    saveState();
+    const b = document.getElementById('btn-bgm');
+    if (b) b.textContent = state.settings.bgm ? '🎵' : '🔇';
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+    refreshBgmTempo();
+    toast(state.settings.bgm ? '🎵 已開啟 Pokémon 背景音樂' : '🔇 已關閉背景音樂');
+  });
   document.getElementById('btn-sound').addEventListener('click', () => {
     state.settings.sound = !state.settings.sound;
     saveState();
