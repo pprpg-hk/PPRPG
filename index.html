@@ -582,6 +582,14 @@ html, body {
       position:absolute; inset:-18px; border-radius:50%; border:3px solid currentColor;
       animation:gachaBurst 0.9s ease-out infinite; pointer-events:none;
     }
+    @keyframes urJackpotGlow {
+      0%,100% { box-shadow:0 0 12px #fde047, 0 0 24px rgba(244,114,182,0.7); border-color:#fde047; transform:scale(1); }
+      50% { box-shadow:0 0 22px #f472b6, 0 0 38px rgba(56,189,248,0.85); border-color:#f472b6; transform:scale(1.04); }
+    }
+    .ur-jackpot-card {
+      animation:urJackpotGlow 1.1s ease-in-out infinite !important;
+      background:linear-gradient(135deg, rgba(120,53,15,0.65), rgba(88,28,135,0.65)) !important;
+    }
     .boss-charge-box {
       position:absolute; top:-22px; left:50%; transform:translateX(-50%);
       width:84px; background:rgba(15,23,42,0.92); border:1.5px solid #f43f5e;
@@ -1950,11 +1958,11 @@ html, body {
 
         <div class="gacha-card" style="border-color:#9f1239;">
           <div class="panel-head" style="margin-bottom:6px;">
-            <div class="panel-title" style="color:var(--gold-bright);">👑 心願單限定池（每日限 100 抽）</div>
-            <div style="display:flex;gap:4px;align-items:center;"><span class="rarity-badge rb-UR" id="wl-daily-left">今日剩餘 50/50</span><button class="btn btn-purple btn-sm" id="btn-edit-wishlist">編輯心願單</button></div>
+            <div class="panel-title" style="color:var(--gold-bright);">👑 心願單限定池（每日限 200 抽）</div>
+            <div style="display:flex;gap:4px;align-items:center;"><span class="rarity-badge rb-UR" id="wl-daily-left">今日剩餘 200/200</span><button class="btn btn-purple btn-sm" id="btn-edit-wishlist">編輯心願單</button></div>
           </div>
           <div id="wishlist-preview" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;"></div>
-          <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px;">純隨機抽選，抽中 UR / SSR 時有 65% 機率為心願單精靈（每日最多 10 次十連／共 100 抽）！</div>
+          <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px;">純隨機抽選，抽中 UR / SSR 時有 65% 機率為心願單精靈（每日最多 20 次十連／共 200 抽）！</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;">
             <button class="btn btn-purple" style="flex:1;" id="btn-wl-pull-1">👑 心願單抽（1200💎 / 1大師球）</button>
             <button class="btn btn-red" style="flex:1;" id="btn-wl-pull-10">✨ 心願十連抽（10800💎）</button>
@@ -1964,9 +1972,9 @@ html, body {
         <div class="gacha-card" style="border-color:#b45309;">
           <div class="panel-head">
             <div class="panel-title">🌟 高級球召喚（純隨機召喚）</div>
-            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-UR">UR 1%｜SSR 15%</span><button class="btn btn-sm" data-pool-view="diamond">📋 獎池</button></div>
+            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-UR">UR 1.8%｜SSR 15%</span><button class="btn btn-sm" data-pool-view="diamond">📋 獎池</button></div>
           </div>
-          <div style="font-size:11px;color:var(--text-sub);">距離保底仲差：<strong style="font-family:var(--font-display);color:var(--gold-bright);font-size:13px;" id="pity-left">30</strong> 抽</div>
+          <div style="font-size:11px;color:var(--text-sub);">距離 UR 保底（60抽必中）仲差：<strong style="font-family:var(--font-display);color:var(--gold-bright);font-size:13px;" id="pity-left">60</strong> 抽</div>
           <div class="pity-bar-wrap"><div class="pity-fill" id="pity-fill" style="width:0%"></div></div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
             <button class="btn btn-cyan" style="flex:1;" id="btn-pull-1">單抽（300💎 / 1球）</button>
@@ -2038,7 +2046,7 @@ html, body {
         <div class="gacha-card" style="border-color:#a855f7;">
           <div class="panel-head">
             <div class="panel-title">💠 太晶覺醒豪華蛋（UR／SSR／SR＋核心）</div>
-            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-SSR">UR 1%｜SSR 34%｜SR 65%</span><button class="btn btn-sm" data-pool-view="awaken">📋 獎池</button></div>
+            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-SSR">UR 1.8%｜SSR 34%｜SR 64.2%</span><button class="btn btn-sm" data-pool-view="awaken">📋 獎池</button></div>
           </div>
           <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px;">包含 UR 神獸、SSR 準神與 SR 精靈，每抽額外附送 <strong>Mega/太晶覺醒核心 + 隨機屬性進化石</strong>！</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;">
@@ -10372,12 +10380,12 @@ html, body {
   function renderGacha() {
     document.getElementById('gacha-fp').textContent = state.res.fp.toLocaleString();
     document.getElementById('gacha-balls').textContent = state.res.ultraBall;
-    const left = Math.max(1, 30 - state.pityCount);
+    const left = Math.max(1, 60 - (state.pityCount || 0));
     document.getElementById('pity-left').textContent = left;
-    document.getElementById('pity-fill').style.width = Math.min(100, (state.pityCount / 30) * 100) + '%';
+    document.getElementById('pity-fill').style.width = Math.min(100, ((state.pityCount || 0) / 60) * 100) + '%';
     ensureDailyBoss();
     const wlLeftEl = document.getElementById('wl-daily-left');
-    if (wlLeftEl) wlLeftEl.textContent = `今日剩餘 ${Math.max(0, 50 - (state.wishlistDaily.used || 0))}/50`;
+    if (wlLeftEl) wlLeftEl.textContent = `今日剩餘 ${Math.max(0, 200 - (state.wishlistDaily.used || 0))}/200`;
 
     const wl = [state.wishlist.ur, state.wishlist.ssr1, state.wishlist.ssr2];
     document.getElementById('wishlist-preview').innerHTML = wl.map(id => {
@@ -10401,9 +10409,14 @@ html, body {
     const hasSsr = (results || []).some(r => POKEDEX[r.spId] && POKEDEX[r.spId].rarity === 'SSR');
     const col = hasUr ? '#fde047' : hasSsr ? '#c084fc' : '#38bdf8';
     orb.style.color = col;
-    orb.style.boxShadow = `0 0 42px ${col}`;
+    orb.style.boxShadow = hasUr ? '0 0 85px #fde047, 0 0 130px #f472b6' : `0 0 42px ${col}`;
+    ov.style.background = hasUr ? 'radial-gradient(circle at center, rgba(180,83,9,0.55), rgba(88,28,135,0.75) 45%, rgba(2,6,23,0.98))' : 'radial-gradient(circle at center, rgba(30,27,75,0.96), rgba(2,6,23,0.98))';
     txt.style.color = col;
-    txt.textContent = hasUr ? '🌟 金光萬丈！傳說 UR 降臨中...' : hasSsr ? '💜 紫芒閃耀！SSR 精靈召喚中...' : '✨ 召喚能量匯聚中...';
+    txt.textContent = hasUr ? '🌈⚡ 金光萬丈！UR 傳說神獸降臨！！' : hasSsr ? '💜 紫芒閃耀！SSR 精靈召喚中...' : '✨ 召喚能量匯聚中...';
+    if (hasUr) {
+      playSfx('ult');
+      setTimeout(() => playSfx('evo'), 220);
+    }
     ov.classList.add('open');
     let finished = false;
     const finish = () => {
@@ -10412,7 +10425,7 @@ html, body {
       ov.classList.remove('open');
       if (onDone) onDone();
     };
-    const t = setTimeout(finish, hasUr ? 1150 : 850);
+    const t = setTimeout(finish, hasUr ? 1450 : 850);
     if (skipBtn) skipBtn.onclick = () => { clearTimeout(t); finish(); };
   }
 
@@ -10436,12 +10449,12 @@ html, body {
     for (let i = 0; i < count; i++) {
       let spId = null;
       if (mode === 'diamond') {
+        state.pityCount = (state.pityCount || 0) + 1;
         const roll = Math.random();
-        if (roll < 0.005) {
+        if (state.pityCount >= 60 || roll < 0.018) {
           state.pityCount = 0;
           spId = Math.random() < 0.65 ? state.wishlist.ur : GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)];
-        } else if (roll < 0.125) {
-          state.pityCount = 0;
+        } else if (roll < 0.168) {
           spId = Math.random() < 0.65 ? (Math.random()<0.5 ? state.wishlist.ssr1 : state.wishlist.ssr2) : GACHA_POOL_SSR[Math.floor(Math.random() * GACHA_POOL_SSR.length)];
         } else if (roll < 0.60) {
           spId = GACHA_POOL_SR[Math.floor(Math.random() * GACHA_POOL_SR.length)];
@@ -10470,8 +10483,8 @@ html, body {
         ${results.map(r => {
           const sp = POKEDEX[r.spId];
           return `
-            <div class="poke-card rarity-${sp.rarity}">
-              <span class="rarity-badge rb-${sp.rarity}" style="position:absolute;top:4px;right:4px;">${sp.rarity}${BOSS_ONLY_UR_IDS.includes(id)?'👑':''}</span>
+            <div class="poke-card rarity-${sp.rarity} ${sp.rarity==='UR'?'ur-jackpot-card':''}">
+              <span class="rarity-badge rb-${sp.rarity}" style="position:absolute;top:4px;right:4px;">${sp.rarity}${sp.rarity==='UR'?'🌟':''}${BOSS_ONLY_UR_IDS.includes(id)?'👑':''}</span>
               <div class="sprite-wrap">${getSpriteHtml(r.spId)}</div>
               <div class="p-name">${sp.name}</div>
               <div class="p-sub">${r.dup ? `轉為 +${r.shardGain} 碎片` : '✨ 新夥伴'}</div>
@@ -10567,8 +10580,8 @@ html, body {
         ${results.map(r => {
           const sp = POKEDEX[r.spId];
           return `
-            <div class="poke-card rarity-${sp.rarity}">
-              <span class="rarity-badge rb-${sp.rarity}" style="position:absolute;top:4px;right:4px;">${sp.rarity}</span>
+            <div class="poke-card rarity-${sp.rarity} ${sp.rarity==='UR'?'ur-jackpot-card':''}">
+              <span class="rarity-badge rb-${sp.rarity}" style="position:absolute;top:4px;right:4px;">${sp.rarity}${sp.rarity==='UR'?'🌟':''}</span>
               <div class="sprite-wrap">${getSpriteHtml(r.spId)}</div>
               <div class="p-name">${sp.name}</div>
               <div class="p-sub">${r.extra || (r.dup ? `轉為 +${r.shardGain} 碎片` : '✨ 新夥伴')}</div>
@@ -10589,9 +10602,9 @@ html, body {
   // Master Legendary Gacha (UR 25% / SSR 75%, 10-pull guaranteed UR!)
   function doMasterGacha(count) {
     ensureDailyBoss();
-    const wlRem = Math.max(0, 100 - (state.wishlistDaily.used || 0));
+    const wlRem = Math.max(0, 200 - (state.wishlistDaily.used || 0));
     if (wlRem < count) {
-      toast(`⚠️ 心願池每日最多 100 抽（10 次十連），今日剩餘 ${wlRem} 抽！`);
+      toast(`⚠️ 心願池每日最多 200 抽（20 次十連），今日剩餘 ${wlRem} 抽！`);
       return;
     }
     const useBall = count === 1 && (state.res.masterBall || 0) >= 1;
@@ -10638,7 +10651,7 @@ html, body {
     for (let i = 0; i < count; i++) {
       const roll = Math.random();
       let pickPool = poolSR.length ? poolSR : pool;
-      if (roll < 0.005 && poolUR.length) pickPool = poolUR;
+      if (roll < 0.018 && poolUR.length) pickPool = poolUR;
       else if (roll < 0.24 && poolSSR.length) pickPool = poolSSR;
       else if (roll > 0.72 && poolR.length) pickPool = poolR;
       const spId = pickPool[Math.floor(Math.random() * pickPool.length)];
@@ -10661,7 +10674,7 @@ html, body {
     let coreGain = 0, stoneGain = 0;
     for (let i = 0; i < count; i++) {
       const roll = Math.random();
-      const spId = roll < 0.006 ? GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)]
+      const spId = roll < 0.018 ? GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)]
                  : roll < 0.35 ? GACHA_POOL_SSR[Math.floor(Math.random() * GACHA_POOL_SSR.length)]
                  : GACHA_POOL_SR[Math.floor(Math.random() * GACHA_POOL_SR.length)];
       const res = addPokemon(spId, 1, true);
@@ -10789,7 +10802,7 @@ html, body {
       let coreTot = 0;
       for (let i = 0; i < count; i++) {
         const roll = Math.random();
-        const pickArr = (roll < 0.008 && urIds.length) ? urIds : (ssrIds.length ? ssrIds : poolIds);
+        const pickArr = (roll < 0.018 && urIds.length) ? urIds : (ssrIds.length ? ssrIds : poolIds);
         const spId = pickArr[Math.floor(Math.random() * pickArr.length)];
         const res = addPokemon(spId, 1, true);
         let extra = '';
@@ -12874,13 +12887,13 @@ html, body {
           </div>
         </div>` : `
         <div class="panel">
-          <div class="panel-title" style="margin-bottom:8px;">💎 每日鑽石修改（一般帳號上限 500,000／日）</div>
+          <div class="panel-title" style="margin-bottom:8px;">💎 每日鑽石修改（一般帳號上限 1,000,000／日）</div>
           <div style="font-size:11px;margin-bottom:4px;">目前持有：<strong style="font-family:var(--font-display);font-size:14px;">${state.res.gems.toLocaleString()} 💎</strong></div>
-          <div style="font-size:11px;margin-bottom:8px;">今日剩餘可增加額度：<strong style="color:#fde047;">${getDailyGemRemaining().toLocaleString()} / 500,000 💎</strong></div>
+          <div style="font-size:11px;margin-bottom:8px;">今日剩餘可增加額度：<strong style="color:#fde047;">${getDailyGemRemaining().toLocaleString()} / 1,000,000 💎</strong></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
             <button class="btn btn-cyan btn-sm" data-add-gems="1000">+1,000 💎</button>
             <button class="btn btn-gold btn-sm" data-add-gems="10000">+10,000 💎</button>
-            <button class="btn btn-purple btn-sm" data-add-gems="500000">+500,000 💎</button>
+            <button class="btn btn-purple btn-sm" data-add-gems="1000000">+1,000,000 💎</button>
             
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
@@ -14257,7 +14270,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v3.2.3';
+  const GAME_VERSION = 'v3.2.7';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
@@ -15817,6 +15830,41 @@ html, body {
         desc: '極致輸出配置，搭配集火鎖定與 2 秒內破盾打斷 BOSS 蓄力大招，搶高傷鑽石排行。',
         picks: ['rayquazablack','zacian','mewtwo','dialga','palkia','charizardmegay','koraidon'],
         sub: 'gardevoir'
+      },
+      {
+        name: '6️⃣ 重裝鐵壁反傷陣 (3前3中1後)',
+        form: '3_3_1',
+        desc: '三前排超厚坦度＋三中排半坦戰士，靠反傷與持續護盾磨死高難度道館與四大天王。',
+        picks: ['zamazenta','snorlax','aggron','tyranitar','metagross','baxcalibur','blissey'],
+        sub: 'corviknight'
+      },
+      {
+        name: '7️⃣ 龍威極限暴擊陣 (2前3中2後)',
+        form: '2_3_2',
+        desc: '全龍系／高暴擊陣容觸發龍威羈絆，中排三龍連斬配後排雙龍毀滅性爆發。',
+        picks: ['dragonite','goodra','garchomp','salamence','hydreigon','rayquaza','latios'],
+        sub: 'dialga'
+      },
+      {
+        name: '8️⃣ 灼燒劇毒雙Dot磨血陣 (3前2中2後)',
+        form: '3_2_2',
+        desc: '針對超高血量 BOSS 與無盡爬塔，疊加灼傷＋劇毒百分比扣血，越打越痛。',
+        picks: ['skeledirge','toxtricity','weezing','ceruledge','volcarona','gengar','venusaur'],
+        sub: 'muk'
+      },
+      {
+        name: '9️⃣ Mega＋極巨雙覺醒陣 (3前2中2後)',
+        form: '3_2_2',
+        desc: '全隊搭載 XY Mega 與極巨化形態，開大即覺醒變身再加 25% 攻擊與技能倍率。',
+        picks: ['charizardmegax','venusaurmega','blastoisemega','lucariomega','garchompmega','gengarmega','gardevoirmega'],
+        sub: 'mewtwomegay'
+      },
+      {
+        name: '🔟 平民／無課高性價比開荒陣 (3前2中2後)',
+        form: '3_2_2',
+        desc: '唔使靠神獸！用 R／SR／SSR 易入手精靈（卡比獸、御三家、皮卡丘、耿鬼）一樣穩推前期關卡。',
+        picks: ['snorlax','blastoise','venusaur','lucario','gyarados','charizard','pikachu'],
+        sub: 'gardevoir'
       }
     ];
 
@@ -15855,7 +15903,7 @@ html, body {
         <h3 style="margin:0;color:#fef08a;">📖 戰術攻略與陣容推薦</h3>
       </div>
       <div class="sub-tabs" style="margin-bottom:10px;">
-        <button class="sub-tab ${tab==='comps'?'active':''}" id="guide-tab-comps">🛡️ 推薦陣容（5大流派）</button>
+        <button class="sub-tab ${tab==='comps'?'active':''}" id="guide-tab-comps">🛡️ 推薦陣容（10大流派）</button>
         <button class="sub-tab ${tab==='tips'?'active':''}" id="guide-tab-tips">📘 戰鬥與養成攻略</button>
       </div>
       <div style="max-height:360px;overflow-y:auto;">${tab==='comps' ? renderComps() : renderTips()}</div>
@@ -15927,7 +15975,7 @@ html, body {
     document.getElementById('btn-autonext').textContent = `自動推圖：${state.settings.autoNext?'開':'關'}`;
   });
 
-  const DAILY_GEM_LIMIT = 500000;
+  const DAILY_GEM_LIMIT = 1000000;
   function getDailyGemRemaining() {
     ensureDailyBoss();
     return Math.max(0, DAILY_GEM_LIMIT - (state.gemClaimDaily.used || 0));
@@ -15936,7 +15984,7 @@ html, body {
   function claimDailyGems(reqAmt) {
     const rem = getDailyGemRemaining();
     if (rem <= 0) {
-      toast('⚠️ 今日已達 500,000 💎 領取上限，聽日再嚟！');
+      toast('⚠️ 今日已達 1,000,000 💎 領取上限，聽日再嚟！');
       return false;
     }
     const grant = Math.min(rem, Math.max(0, reqAmt));
@@ -15975,7 +16023,7 @@ html, body {
         state.gemClaimDaily.used = 0;
         saveState();
         renderHUD();
-        toast('🎁 GM 已重設你今日嘅 500,000 💎 領鑽額度！');
+        toast('🎁 GM 已重設你今日嘅 1,000,000 💎 領鑽額度！');
       }
     } catch(e) {}
   }
@@ -16019,20 +16067,20 @@ html, body {
     if (!isGmAccount()) {
       const rem = getDailyGemRemaining();
       openModal(`
-        <h3 style="margin-bottom:6px;">💎 每日鑽石修改（一般帳號上限 500,000／日）</h3>
+        <h3 style="margin-bottom:6px;">💎 每日鑽石修改（一般帳號上限 1,000,000／日）</h3>
         <p style="font-size:12px;margin-bottom:4px;">目前持有：<strong style="font-family:var(--font-display);font-size:15px;">${state.res.gems.toLocaleString()} 💎</strong></p>
-        <p style="font-size:11px;margin-bottom:10px;">今日剩餘可增加額度：<strong style="color:#fde047;">${rem.toLocaleString()} / 500,000 💎</strong></p>
+        <p style="font-size:11px;margin-bottom:10px;">今日剩餘可增加額度：<strong style="color:#fde047;">${rem.toLocaleString()} / 1,000,000 💎</strong></p>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px;">
           <button class="btn btn-cyan" data-m-gems="1000" ${rem<=0?'disabled':''}>+1,000 💎</button>
           <button class="btn btn-gold" data-m-gems="10000" ${rem<=0?'disabled':''}>+10,000 💎</button>
-          <button class="btn btn-purple" data-m-gems="500000" ${rem<=0?'disabled':''}>領滿剩餘 (+${rem.toLocaleString()})</button>
+          <button class="btn btn-purple" data-m-gems="1000000" ${rem<=0?'disabled':''}>領滿剩餘 (+${rem.toLocaleString()})</button>
           
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
           <input type="number" id="m-set-gems" min="0" max="99999999" value="${state.res.gems}" style="flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid #334155;background:rgba(12,15,32,0.92);color:#fef08a;font-family:var(--font-display);font-weight:900;font-size:14px;">
           <button class="btn btn-green" id="m-apply-gems">套用</button>
         </div>
-        <div style="font-size:10px;color:#94a3b8;margin-top:8px;">💡 一般帳號每日可修改最多 500,000 💎；其他全資源修改需使用 GM 帳號（GM 111）。</div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:8px;">💡 一般帳號每日可修改最多 1,000,000 💎；其他全資源修改需使用 GM 帳號（GM 111）。</div>
       `);
       document.querySelectorAll('[data-m-gems]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -16098,13 +16146,13 @@ html, body {
         return;
       }
       await gmResetPlayerDailyGems(target);
-      if (msg) { msg.style.display = 'block'; msg.style.color = '#34d399'; msg.textContent = `✅ 已重設【${target}】今日嘅 500,000 💎 領鑽額度！`; }
+      if (msg) { msg.style.display = 'block'; msg.style.color = '#34d399'; msg.textContent = `✅ 已重設【${target}】今日嘅 1,000,000 💎 領鑽額度！`; }
       toast(`✅ 已重設【${target}】每日領鑽額度！`);
     });
     document.getElementById('gm-btn-reset-all')?.addEventListener('click', async () => {
       await gmResetPlayerDailyGems('_ALL');
       const msg = document.getElementById('gm-reset-gem-msg');
-      if (msg) { msg.style.display = 'block'; msg.style.color = '#34d399'; msg.textContent = '✅ 已重設全服所有一般玩家今日嘅 500,000 💎 領鑽額度！'; }
+      if (msg) { msg.style.display = 'block'; msg.style.color = '#34d399'; msg.textContent = '✅ 已重設全服所有一般玩家今日嘅 1,000,000 💎 領鑽額度！'; }
       toast('🌐 已重設全服玩家每日領鑽額度！');
     });
     document.getElementById('gm-all-rich').addEventListener('click', () => {
@@ -16143,12 +16191,28 @@ html, body {
   document.addEventListener('pointerdown', ensureBgmRunning);
   document.addEventListener('keydown', ensureBgmRunning);
   const VOCAL_YT_TRACKS = [
+    { id: 'W3FNw9UgDgU', name: '⚡ 陳浩民《寵物小精靈》（粵語經典主題曲）' },
+    { id: '-0aB7EDZ6TU', name: '🔥 郭富城《Para Para Sakura》（彈力超勁廣東話歌）' },
+    { id: 'wVZdkt38YO0', name: '⚡ 鄭秀文《煞科》（超勁廣東話快歌）' },
+    { id: 'bIVM9z5MOcQ', name: '🏎️ 鄭伊健《極速》（熱血廣東話經典）' },
     { id: 'xxttjs3Md2Q', name: '🎤 The Journey Starts Today（旅途主題曲・官方原唱）' },
     { id: 'fCkeLBGSINs', name: '🎤 Pokémon Theme - Gotta Catch \'Em All（Jason Paige 原唱）' },
     { id: 'xWfHsLXo5s8', name: '🎤 Becoming Me（地平線主題曲・官方原唱）' },
     { id: 'iqvBT9fSEHw', name: '🎤 Together Forever（經典原唱完整版）' },
     { id: 'xMk8wuw7nek', name: '🎤 Original PokéRap（經典原唱）' }
   ];
+
+  function playRandomVocalTrack() {
+    const pick = VOCAL_YT_TRACKS[Math.floor(Math.random() * VOCAL_YT_TRACKS.length)];
+    playVocalYouTube(pick.id, pick.name);
+    if (window._vocalShuffleTimer) clearInterval(window._vocalShuffleTimer);
+    window._vocalShuffleTimer = setInterval(() => {
+      if (!window._vocalBgmActive) { clearInterval(window._vocalShuffleTimer); return; }
+      const next = VOCAL_YT_TRACKS[Math.floor(Math.random() * VOCAL_YT_TRACKS.length)];
+      playVocalYouTube(next.id, next.name);
+    }, 215000);
+    return pick;
+  }
 
   function playVocalYouTube(vid, title) {
     const dock = document.getElementById('vocal-bgm-dock');
@@ -16186,8 +16250,9 @@ html, body {
     openModal(`
       <h3 style="margin:0 0 8px;color:#fde047;">🎵 Pokémon 真人原唱點唱機</h3>
       <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">點擊下方官方原唱歌曲即可一邊玩一邊聽真人唱歌（會自動暫停 8-bit 純音樂），亦支援載入你自己電腦／手機嘅 MP3／M4A！</div>
-      <div style="font-size:11px;font-weight:800;color:#fde047;margin-bottom:5px;">🎤 官方真人演唱曲目（YouTube 直連）：</div>
-      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
+      <div style="font-size:11px;font-weight:800;color:#fde047;margin-bottom:5px;">🎤 真人原唱＆廣東話勁歌（支援隨機播歌）：</div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;max-height:220px;overflow-y:auto;">
+        <button class="btn btn-purple btn-sm" id="btn-play-random-vocal">🔀 隨機播放真人原唱（Pokémon＋超勁廣東話歌）</button>
         ${VOCAL_YT_TRACKS.map(v => `<button class="btn btn-gold btn-sm" data-play-yt="${v.id}" data-yt-name="${escHtml(v.name)}">${v.name}</button>`).join('')}
       </div>
       <div style="padding:8px;border-radius:9px;background:rgba(15,23,42,0.75);border:1px solid #38bdf8;margin-bottom:10px;">
@@ -16195,6 +16260,7 @@ html, body {
         <input type="file" id="inp-local-bgm" accept="audio/*" multiple style="font-size:11px;color:#e2e8f0;width:100%;">
       </div>
       <div style="display:flex;gap:8px;margin-bottom:8px;">
+        ${window._vocalBgmActive ? `<button class="btn btn-red btn-sm" id="btn-stop-vocal-in-modal">⏹️ 停止真人原唱</button>` : ''}
         <button class="btn ${curOn?'btn-green':'btn-red'} btn-sm" style="flex:1;" id="btn-bgm-toggle">${curOn ? '🎹 8-bit 音效／純音樂：已開' : '🔇 8-bit 純音樂：已關'}</button>
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -16202,6 +16268,11 @@ html, body {
         ${IDLE_BGM_TRACKS.map(t => `<button class="btn btn-sm ${curTr===t.id?'btn-cyan':''}" data-bgm-tr="${t.id}">🎹 ${t.name.split('（')[0]}</button>`).join('')}
       </div>
     `);
+    document.getElementById('btn-play-random-vocal')?.addEventListener('click', () => {
+      const p = playRandomVocalTrack();
+      closeModal();
+      toast(`🔀 隨機播放：${p.name}`);
+    });
     document.querySelectorAll('[data-play-yt]').forEach(btn => {
       btn.addEventListener('click', () => {
         playVocalYouTube(btn.dataset.playYt, btn.dataset.ytName);
@@ -16233,6 +16304,11 @@ html, body {
       playIdx(0);
       closeModal();
       toast(`🎶 已載入 ${files.length} 首本機音樂並開始播放！`);
+    });
+    document.getElementById('btn-stop-vocal-in-modal')?.addEventListener('click', () => {
+      document.getElementById('btn-vocal-stop')?.click();
+      closeModal();
+      toast('⏹️ 已停止真人原唱');
     });
     document.getElementById('btn-bgm-toggle')?.addEventListener('click', () => {
       state.settings.bgm = state.settings.bgm === false ? true : false;
@@ -17103,7 +17179,7 @@ html, body {
     <div id="gacha-cs-txt" style="margin-top:24px;font-size:16px;font-weight:900;color:#fef08a;letter-spacing:1px;">✨ 正在連結星際召喚陣...</div>
     <button class="btn btn-sm" id="btn-skip-gacha-cs" style="margin-top:18px;opacity:0.85;">⏭️ 跳過動畫</button>
   </div>
-  <div id="vocal-bgm-dock" style="display:none;position:fixed;bottom:14px;right:14px;z-index:9500;width:270px;background:rgba(15,23,42,0.95);border:1.5px solid #fde047;border-radius:12px;padding:8px;box-shadow:0 8px 26px rgba(0,0,0,0.65);">
+  <div id="vocal-bgm-dock" style="display:none;position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
       <span id="vocal-dock-title" style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">🎤 真人原唱播放中</span>
       <div style="display:flex;gap:4px;">
