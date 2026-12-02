@@ -8005,16 +8005,17 @@ html, body {
           renderAll();
 
           updateBattleControlButtons();
-          const summaryInfo = {
-            code: info.code, stars, goldR, xpR, gemR, candyR, evoR,
-            dropSp, shardAmt, elemNote, bonusMsg,
-            isBossStage: !!info.isBoss,
-            bossSpecies: info.isBoss ? enemies[0].species : null
-          };
           if (info.isBoss) {
             setTimeout(() => {
               openBossCaptureModal(enemies[0].species, () => {
-                openStageClearSettlementModal(summaryInfo);
+                if (state.settings.autoNext || loopFarmLock) {
+                  pendingStageTimer = setTimeout(() => {
+                    pendingStageTimer = null;
+                    if (!activeBattle && document.getElementById('tab-adventure').classList.contains('active')) {
+                      launchAdventureStage();
+                    }
+                  }, 2200);
+                }
               });
             }, 450);
             return;
@@ -8025,10 +8026,17 @@ html, body {
               if (!activeBattle && document.getElementById('tab-adventure').classList.contains('active')) {
                 launchGmaxIntruderBattle(N);
               }
-            }, 950);
+            }, 1400);
             return;
           }
-          openStageClearSettlementModal(summaryInfo);
+          if (state.settings.autoNext || loopFarmLock) {
+            pendingStageTimer = setTimeout(() => {
+              pendingStageTimer = null;
+              if (!activeBattle && document.getElementById('tab-adventure').classList.contains('active')) {
+                launchAdventureStage();
+              }
+            }, 2500);
+          }
         } else {
           const prevN = Math.max(1, N - 1);
           const prevInfo = getWorldStageInfo(prevN);
