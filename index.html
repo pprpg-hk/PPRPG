@@ -3804,22 +3804,137 @@ html, body {
     nightmare: { id:'nightmare', name:'💀 噩夢', hpMult:2.5, atkMult:1.8, rewMult:2.0, critBonus:0.18, desc:'血量 ×2.5・攻擊 ×1.8・高暴擊｜獎勵 ×2.0' }
   };
 
+  const CHAPTER_CONFIGS = [
+    {
+      title: '第 1 章｜真新鎮啟程', trait: '🌿 新手冒險：均衡屬性野生精靈登場',
+      zones: [
+        { theme:'grass', ico:'🌿', name:'🌿 常磐草地', types:['grass','bug','normal'] },
+        { theme:'water', ico:'💧', name:'💧 碧藍海灣', types:['water','flying'] },
+        { theme:'fire',  ico:'🔥', name:'🔥 紅蓮山道', types:['fire','rock','fighting'] }
+      ],
+      bossTheme:'electric', bossName:'👑 第 1 章・王者殿堂'
+    },
+    {
+      title: '第 2 章｜華藍深海與火山', trait: '🌊 潮汐與熔岩交替：水火雙屬性考驗',
+      zones: [
+        { theme:'water', ico:'💧', name:'💧 珊瑚海窟', types:['water','ice'] },
+        { theme:'rain',  ico:'🌧️', name:'🌧️ 暴風海域', types:['water','electric','flying'] },
+        { theme:'fire',  ico:'🔥', name:'🔥 黑曜火山口', types:['fire','rock','ground'] }
+      ],
+      bossTheme:'fire', bossName:'👑 第 2 章・熔岩首領殿堂'
+    },
+    {
+      title: '第 3 章｜紫苑幽霧與電廠', trait: '⚡ 高壓干擾：幽靈與電系高速突襲',
+      zones: [
+        { theme:'mist',     ico:'🌫️', name:'🌫️ 紫苑迷霧墓塔', types:['ghost','dark','poison'] },
+        { theme:'electric', ico:'⚡', name:'⚡ 無人發電廠',   types:['electric','steel'] },
+        { theme:'rain',     ico:'🌧️', name:'🌧️ 雷鳴峽谷',     types:['electric','flying','dragon'] }
+      ],
+      bossTheme:'electric', bossName:'👑 第 3 章・雷霆殿堂'
+    },
+    {
+      title: '第 4 章｜熱砂荒漠與遺跡', trait: '🏜️ 沙塵護體：岩石與超能古代陣地',
+      zones: [
+        { theme:'sandstorm', ico:'🏜️', name:'🏜️ 烈日沙丘',   types:['ground','rock'] },
+        { theme:'fire',      ico:'🔥', name:'🔥 古代石碑陣', types:['rock','fighting','fire'] },
+        { theme:'psychic',   ico:'🔮', name:'🔮 超能遺跡',   types:['psychic','steel'] }
+      ],
+      bossTheme:'psychic', bossName:'👑 第 4 章・遺跡守護殿'
+    },
+    {
+      title: '第 5 章｜雪原冰峰與極光', trait: '❄️ 凜冬領域：冰系與龍系精銳駐守',
+      zones: [
+        { theme:'snow',    ico:'❄️', name:'❄️ 暴雪山麓', types:['ice','normal','fighting'] },
+        { theme:'water',   ico:'💧', name:'💧 冰晶湖泊', types:['ice','water'] },
+        { theme:'psychic', ico:'🔮', name:'🔮 極光龍峰', types:['dragon','ice','flying'] }
+      ],
+      bossTheme:'snow', bossName:'👑 第 5 章・極光冰殿'
+    },
+    {
+      title: '第 6 章｜卡洛斯 Mega 聖域', trait: '✨ Mega 共鳴：卡洛斯 XY 超級進化強敵出沒',
+      zones: [
+        { theme:'mist',     ico:'🌸', name:'🌸 妖精花海',     types:['fairy','grass'] },
+        { theme:'electric', ico:'⚡', name:'⚡ 光棱塔核心',   types:['electric','psychic','steel'] },
+        { theme:'psychic',  ico:'✨', name:'✨ Mega 競技場',  types:['dragon','fighting','fire','dark'] }
+      ],
+      bossTheme:'psychic', bossName:'👑 第 6 章・Mega 巔峰殿'
+    },
+    {
+      title: '第 7 章｜阿羅拉究級異界', trait: '🌑 異界裂縫：惡／幽靈／火屬性高暴擊挑戰',
+      zones: [
+        { theme:'fire',    ico:'☀️', name:'☀️ 日輪祭壇', types:['fire','steel','psychic'] },
+        { theme:'mist',    ico:'🌙', name:'🌙 月輪幽境', types:['ghost','dark','fairy'] },
+        { theme:'psychic', ico:'🌀', name:'🌀 究級蟲洞', types:['dragon','electric','poison'] }
+      ],
+      bossTheme:'mist', bossName:'👑 第 7 章・究級之王座'
+    },
+    {
+      title: '第 8 章｜伽勒爾極巨曠野', trait: '🌋 極巨能量場：極巨大化精英大量現身',
+      zones: [
+        { theme:'grass',    ico:'🌿', name:'🌿 極巨曠野',   types:['grass','ground','fighting'] },
+        { theme:'rain',     ico:'☠️', name:'☠️ 毒龍礦坑',   types:['poison','dragon','dark'] },
+        { theme:'electric', ico:'🌋', name:'🌋 拳關競技場', types:['fire','water','electric','steel'] }
+      ],
+      bossTheme:'fire', bossName:'👑 第 8 章・極巨冠軍殿'
+    },
+    {
+      title: '第 9 章｜帕底亞第零區', trait: '💎 太晶深淵：古代與未來悖謬精靈交鋒',
+      zones: [
+        { theme:'grass',    ico:'💎', name:'💎 太晶結晶林',   types:['grass','fairy','water'] },
+        { theme:'sandstorm',ico:'🦴', name:'🦴 古代悖謬巢穴', types:['fighting','dragon','fire'] },
+        { theme:'electric', ico:'🤖', name:'🤖 未來鐵壁實驗室',types:['electric','steel','psychic'] }
+      ],
+      bossTheme:'electric', bossName:'👑 第 9 章・太晶零之秘寶'
+    },
+    {
+      title: '第 10 章｜洗翠時空裂縫', trait: '⏳ 時空扭曲：高防禦與持久戰考驗',
+      zones: [
+        { theme:'sandstorm',ico:'🪨', name:'🪨 紅蓮濕地', types:['poison','ground','bug'] },
+        { theme:'snow',     ico:'🏔️', name:'🏔️ 天冠雪原', types:['ice','rock','fighting'] },
+        { theme:'psychic',  ico:'⏳', name:'⏳ 創世神殿', types:['dragon','psychic','ghost'] }
+      ],
+      bossTheme:'psychic', bossName:'👑 第 10 章・時空創世殿'
+    },
+    {
+      title: '第 11 章｜反轉暗影世界', trait: '👻 暗影侵蝕：高閃避幽靈與惡系精銳',
+      zones: [
+        { theme:'mist', ico:'👻', name:'👻 暗影迴廊', types:['ghost','dark'] },
+        { theme:'fire', ico:'🔥', name:'🔥 深淵熔岩', types:['fire','dark','poison'] },
+        { theme:'mist', ico:'🐉', name:'🐉 反轉王座', types:['ghost','dragon','psychic'] }
+      ],
+      bossTheme:'mist', bossName:'👑 第 11 章・反轉冥界殿'
+    },
+    {
+      title: '第 12 章｜萬神終焉競技場', trait: '👑 終極試煉：XY Mega、極巨、太晶與傳說輪番上陣',
+      zones: [
+        { theme:'fire',     ico:'🔥', name:'🔥 神焰試煉場', types:['fire','dragon','fighting'] },
+        { theme:'electric', ico:'⚡', name:'⚡ 蒼穹雷神域', types:['electric','flying','steel'] },
+        { theme:'psychic',  ico:'👑', name:'👑 終焉神域',   types:['dragon','psychic','fairy','dark'] }
+      ],
+      bossTheme:'psychic', bossName:'👑 第 12 章・萬神終極王座'
+    }
+  ];
+
   function getWorldStageInfo(n) {
     const N = Math.max(1, Math.floor(n || 1));
     const world = Math.floor((N - 1) / 10) + 1;
     const sub = ((N - 1) % 10) + 1;
     const isBoss = sub === 10;
+    const ch = CHAPTER_CONFIGS[(world - 1) % CHAPTER_CONFIGS.length];
 
-    let theme = 'grass', areaName = '🌿 翠綠森林', matchTypes = ['grass','bug','normal','flying'];
-    if (sub >= 4 && sub <= 6) {
-      theme = 'water'; areaName = '💧 蔚藍海灘'; matchTypes = ['water','ice'];
-    } else if (sub >= 7 && sub <= 9) {
-      theme = 'fire'; areaName = '🔥 熔岩火山'; matchTypes = ['fire','rock','ground','fighting'];
-    } else if (isBoss) {
-      const bossThemes = ['electric', 'psychic', 'fire', 'water', 'grass'];
-      theme = bossThemes[(world - 1) % bossThemes.length];
-      areaName = `👑 第 ${world} 世界首領殿堂`;
-      matchTypes = ['dragon','electric','psychic','ghost','fire','water','grass'];
+    let theme = 'grass', areaName = '🌿 翠綠森林', zoneIco = '🌿', matchTypes = ['grass','bug','normal','flying'];
+    if (isBoss) {
+      theme = ch.bossTheme || 'psychic';
+      areaName = world > CHAPTER_CONFIGS.length ? `👑 第 ${world} 章・超越神殿` : ch.bossName;
+      zoneIco = '👑';
+      matchTypes = ['dragon','electric','psychic','ghost','fire','water','grass','steel'];
+    } else {
+      const zIdx = sub <= 3 ? 0 : (sub <= 6 ? 1 : 2);
+      const z = ch.zones[zIdx];
+      theme = z.theme;
+      areaName = z.name;
+      zoneIco = z.ico;
+      matchTypes = z.types;
     }
 
     // 關卡怪物漸進進化規則：開頭全用第1階段（1-1~1-6），中期過渡第2階段（1-7~2-9），2-10 起第3階段與神獸！
@@ -3840,7 +3955,7 @@ html, body {
         return meta.stageNum >= minAllowedStage && meta.stageNum <= maxAllowedStage && sp.rarity !== 'UR';
       });
     }
-    return { N, world, sub, isBoss, theme, areaName, pool, code: `${world}-${sub}` };
+    return { N, world, sub, isBoss, theme, areaName, zoneIco, chapterTitle: ch.title, chapterTrait: ch.trait, pool, code: `${world}-${sub}` };
   }
 
   function getXpNeeded(lv) {
@@ -8066,7 +8181,7 @@ html, body {
     if (mapViewWorld < 1) mapViewWorld = 1;
 
     const worldTabs = Array.from({ length: maxW }, (_, i) => i + 1).map(w =>
-      `<button class="sub-tab ${w===mapViewWorld?'active':''}" data-map-w="${w}">第 ${w} 世界</button>`
+      `<button class="sub-tab ${w===mapViewWorld?'active':''}" data-map-w="${w}">第 ${w} 章</button>`
     ).join('');
 
     const tiles = Array.from({ length: 10 }, (_, idx) => {
@@ -8075,7 +8190,7 @@ html, body {
       const unlocked = n <= state.maxStage;
       const isCur = n === state.currentStage;
       const st = state.stageStars[n] || 0;
-      const ico = info.isBoss ? '👑' : info.theme === 'water' ? '💧' : info.theme === 'fire' ? '🔥' : '🌿';
+      const ico = info.zoneIco || (info.isBoss ? '👑' : '🌿');
       return `
         <div class="stage-tile ${info.isBoss?'boss-tile':''} ${isCur?'current':''} ${unlocked?'':'locked'}" data-pick-stage="${n}">
           <div style="font-size:15px;">${ico}</div>
@@ -8102,6 +8217,12 @@ html, body {
       <div class="diff-grid">${diffsHtml}</div>
       <div style="font-size:11px;color:var(--text-sub);margin-bottom:6px;">點選已解鎖關卡即可切換或重刷練級（第 10 關為世界 BOSS）：</div>
       <div class="sub-tabs" style="margin-bottom:6px;">${worldTabs}</div>
+      ${(() => {
+        const chInfo = CHAPTER_CONFIGS[(mapViewWorld - 1) % CHAPTER_CONFIGS.length];
+        return `<div style="padding:6px 9px;border-radius:8px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);margin-bottom:6px;font-size:11px;">
+          <strong style="color:#fde047;">${chInfo.title}</strong> <span style="color:#cbd5e1;">｜ ${chInfo.trait}</span>
+        </div>`;
+      })()}
       <div class="stage-map-grid">${tiles}</div>
       <div style="text-align:center;margin-top:8px;">
         <button class="btn btn-red" id="btn-map-fight-now" style="width:100%;">⚔️ 立即出戰關卡 ${getWorldStageInfo(state.currentStage).code}</button>
