@@ -4427,16 +4427,16 @@ html, body {
 
   const VIP_LEVELS = [
     { lv:0,  req:0,     statPct:0.00, afkPct:0.00, goldXpPct:0.00, rewGems:0,    desc:'尚未啟動 VIP 特權，擊敗 VIP BOSS 獲取點數升級！' },
-    { lv:1,  req:150,   statPct:0.04, afkPct:0.08, goldXpPct:0.08, rewGems:300,  desc:'全隊全屬性 +4%｜掛機收益 +8%｜VIP禮包 300💎' },
-    { lv:2,  req:450,   statPct:0.08, afkPct:0.16, goldXpPct:0.15, rewGems:500,  vipPoke:'victini',   desc:'全隊全屬性 +8%｜🎁 限定解鎖【比克提尼】+500💎' },
-    { lv:3,  req:900,   statPct:0.12, afkPct:0.25, goldXpPct:0.22, rewGems:800,  desc:'全隊全屬性 +12%｜掛機收益 +25%｜VIP禮包 800💎' },
-    { lv:4,  req:1500,  statPct:0.16, afkPct:0.35, goldXpPct:0.30, rewGems:1000, vipPoke:'genesect',  desc:'全隊全屬性 +16%｜🎁 限定解鎖【蓋諾賽克特】+1000💎' },
-    { lv:5,  req:2400,  statPct:0.22, afkPct:0.45, goldXpPct:0.38, rewGems:1200, desc:'全隊全屬性 +22%｜掛機收益 +45%｜VIP禮包 1200💎' },
-    { lv:6,  req:3600,  statPct:0.28, afkPct:0.55, goldXpPct:0.48, rewGems:1500, vipPoke:'marshadow', desc:'全隊全屬性 +28%｜🎁 限定解鎖【瑪夏多】+1500💎' },
-    { lv:7,  req:5100,  statPct:0.34, afkPct:0.65, goldXpPct:0.58, rewGems:1800, desc:'全隊全屬性 +34%｜掛機收益 +65%｜VIP禮包 1800💎' },
-    { lv:8,  req:6900,  statPct:0.40, afkPct:0.80, goldXpPct:0.70, rewGems:2200, vipPoke:'zeraora',   desc:'全隊全屬性 +40%｜🎁 限定解鎖【捷拉奧拉】+2200💎' },
-    { lv:9,  req:9000,  statPct:0.48, afkPct:0.95, goldXpPct:0.85, rewGems:2800, desc:'全隊全屬性 +48%｜掛機收益 +95%｜VIP禮包 2800💎' },
-    { lv:10, req:12000, statPct:0.58, afkPct:1.20, goldXpPct:1.00, rewGems:4000, vipPoke:'arceus',    desc:'全隊全屬性 +58%｜🎁 限定解鎖【阿爾宙斯】+4000💎' }
+    { lv:1,  req:150,   statPct:0.02, afkPct:0.04, goldXpPct:0.04, rewGems:300,  desc:'全隊全屬性 +2%｜掛機收益 +4%｜VIP禮包 300💎' },
+    { lv:2,  req:450,   statPct:0.04, afkPct:0.08, goldXpPct:0.08, rewGems:500,  vipPoke:'victini',   desc:'全隊全屬性 +4%｜🎁 限定解鎖【比克提尼】+500💎' },
+    { lv:3,  req:900,   statPct:0.06, afkPct:0.12, goldXpPct:0.11, rewGems:800,  desc:'全隊全屬性 +6%｜掛機收益 +12%｜VIP禮包 800💎' },
+    { lv:4,  req:1500,  statPct:0.08, afkPct:0.18, goldXpPct:0.15, rewGems:1000, vipPoke:'genesect',  desc:'全隊全屬性 +8%｜🎁 限定解鎖【蓋諾賽克特】+1000💎' },
+    { lv:5,  req:2400,  statPct:0.11, afkPct:0.22, goldXpPct:0.19, rewGems:1200, desc:'全隊全屬性 +11%｜掛機收益 +22%｜VIP禮包 1200💎' },
+    { lv:6,  req:3600,  statPct:0.14, afkPct:0.28, goldXpPct:0.24, rewGems:1500, vipPoke:'marshadow', desc:'全隊全屬性 +14%｜🎁 限定解鎖【瑪夏多】+1500💎' },
+    { lv:7,  req:5100,  statPct:0.17, afkPct:0.32, goldXpPct:0.29, rewGems:1800, desc:'全隊全屬性 +17%｜掛機收益 +32%｜VIP禮包 1800💎' },
+    { lv:8,  req:6900,  statPct:0.20, afkPct:0.40, goldXpPct:0.35, rewGems:2200, vipPoke:'zeraora',   desc:'全隊全屬性 +20%｜🎁 限定解鎖【捷拉奧拉】+2200💎' },
+    { lv:9,  req:9000,  statPct:0.24, afkPct:0.48, goldXpPct:0.42, rewGems:2800, desc:'全隊全屬性 +24%｜掛機收益 +48%｜VIP禮包 2800💎' },
+    { lv:10, req:12000, statPct:0.29, afkPct:0.60, goldXpPct:0.50, rewGems:4000, vipPoke:'arceus',    desc:'全隊全屬性 +29%｜🎁 限定解鎖【阿爾宙斯】+4000💎' }
   ];
 
   function getVipInfo() {
@@ -7496,13 +7496,22 @@ html, body {
     const aliveE = eList.filter(f => Number(f.hp) > 0);
 
     if (aliveP.length === 0 || aliveE.length === 0 || activeBattle.elapsedMs >= activeBattle.maxBattleMs) {
-      activeBattle.ended = true;
+      if (activeBattle.settling) return;
+      if ((activeBattle.pendingAnims || 0) > 0) {
+        battleLoop = setTimeout(runBattleTick, 100);
+        return;
+      }
+      activeBattle.settling = true;
       const won = aliveE.length === 0 && aliveP.length > 0;
       const dmg = activeBattle.totalDamage;
       const rp = document.getElementById('arena-round-pill');
       if (rp) rp.textContent = won ? '🏆 戰鬥勝利！' : '💀 戰鬥結束';
-      stopBattle();
-      config.onFinish({ won, totalDamage: dmg, pList, eList });
+      battleLoop = setTimeout(() => {
+        if (!activeBattle || activeBattle.ended) return;
+        activeBattle.ended = true;
+        stopBattle();
+        config.onFinish({ won, totalDamage: dmg, pList, eList });
+      }, 650);
       return;
     }
 
@@ -7623,7 +7632,7 @@ html, body {
         const backFoes = foes.filter(f => f.zone === 'back' || f.zone === 'mid' || !f.front);
         const pool = backFoes.length > 0 ? backFoes : foes;
         moveTarget = pool[(u.slot || 0) % pool.length];
-      } else if (u.front || u.zone === 'mid') {
+      } else if (u.front) {
         u._protectingBack = false;
         const frontFoes = foes.filter(f => f.front);
         const pool = frontFoes.length > 0 ? frontFoes : foes;
@@ -7873,7 +7882,10 @@ html, body {
 
     // Brief wind-up pause (140ms / speed) so player's eye sees the active caster before impact!
     const windupMs = Math.max(70, Math.round((powerLevel === 'basic' ? 150 : 190) / state.settings.speed));
+    if (activeBattle) activeBattle.pendingAnims = (activeBattle.pendingAnims || 0) + 1;
     setTimeout(() => {
+      if (activeBattle) activeBattle.pendingAnims = Math.max(0, (activeBattle.pendingAnims || 1) - 1);
+      if (!activeBattle || activeBattle.ended) return;
     if (actor.front && (actor.advSteps || 0) < 3 && !(actor.statuses && actor.statuses.stun > 0)) {
       actor.advSteps = (actor.advSteps || 0) + 1;
       spawnFloatingText(actor, '⚡ 壓迫前進', 'status');
