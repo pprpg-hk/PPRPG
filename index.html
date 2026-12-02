@@ -546,7 +546,23 @@ html, body {
 }
 .fighter-slot.depth-back { transform: scale(1); z-index: 2; }
 .fighter-slot.depth-front { transform: scale(1); z-index: 5; }
-.fighter-slot.dead { opacity: 0 !important; transform: scale(0.82); pointer-events: none; filter: grayscale(1); }
+.boss-charge-box {
+      position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+      width:84px; background:rgba(15,23,42,0.92); border:1.5px solid #f43f5e;
+      border-radius:6px; padding:2px 3px; z-index:20; pointer-events:none;
+      box-shadow:0 0 8px rgba(244,63,94,0.65);
+    }
+    .boss-charge-lbl { font-size:8px; font-weight:900; color:#fda4af; text-align:center; line-height:1.1; white-space:nowrap; }
+    .boss-charge-track { height:4px; background:#1e293b; border-radius:3px; overflow:hidden; margin-top:1px; }
+    .boss-charge-fill { height:100%; background:linear-gradient(90deg,#f59e0b,#ef4444); transition:width 0.1s linear; }
+    .boss-break-fill { height:100%; background:linear-gradient(90deg,#38bdf8,#a855f7); transition:width 0.1s linear; }
+    @keyframes subTagEntry {
+      0% { transform:scale(0.3) translateY(-28px); opacity:0; filter:brightness(2); }
+      60% { transform:scale(1.14) translateY(0); opacity:1; }
+      100% { transform:scale(1); opacity:1; filter:none; }
+    }
+    .sub-tag-entry { animation:subTagEntry 0.48s cubic-bezier(0.22,1,0.36,1) both; }
+    .fighter-slot.dead { opacity: 0 !important; transform: scale(0.82); pointer-events: none; filter: grayscale(1); }
 .fighter-slot.walking .fighter-img-box { animation: walkBob 0.36s ease-in-out infinite alternate; }
 .fighter-slot.burrowing { opacity: 0.38; filter: sepia(0.6) brightness(0.75); transform: translateY(8px) scale(0.92); }
 @keyframes walkBob { 0% { transform: translateY(0px); } 100% { transform: translateY(-3px); } }
@@ -6582,6 +6598,7 @@ html, body {
         <button type="button" class="fighter-info-btn" title="查看目前增益與負面效果">i</button>
         ${f.side === 'enemy' ? `<div class="enemy-weak-row" title="探測儀解析：弱點屬性">弱:${getEnemyWeakTypes(f.types).map(w=>w.icon).join('')}</div>` : ''}
         <div class="fighter-name">${f.name}</div>
+        ${f.isBoss ? `<div class="boss-charge-box" id="bc-${f.side}-${f.slot}" style="display:${f.bossCharge&&f.bossCharge.active?'block':'none'};"><div class="boss-charge-lbl" id="bcl-${f.side}-${f.slot}">⚠️ 蓄力中</div><div class="boss-charge-track"><div class="boss-charge-fill" id="bcf-${f.side}-${f.slot}" style="width:100%"></div></div><div class="boss-charge-track"><div class="boss-break-fill" id="bbs-${f.side}-${f.slot}" style="width:100%"></div></div></div>` : ''}
         <div class="bar-track"><div class="hp-fill ${f.side==='enemy'?'enemy':''}" style="width:${hpPct}%"></div><div class="shield-fill" style="width:${shPct}%"></div></div>
         <div class="bar-track" style="height:4px;"><div class="en-fill" style="width:${Math.min(100,f.en)}%"></div></div>
       `;
@@ -6803,6 +6820,20 @@ html, body {
     if (hpBar) hpBar.style.width = hpPct + '%';
     if (shBar) shBar.style.width = shPct + '%';
     if (enBar) enBar.style.width = Math.min(100, f.en) + '%';
+    const bcBox = document.getElementById(`bc-${f.side}-${f.slot}`);
+    if (bcBox) {
+      if (f.bossCharge && f.bossCharge.active && f.hp > 0) {
+        bcBox.style.display = 'block';
+        const bcl = document.getElementById(`bcl-${f.side}-${f.slot}`);
+        const bcf = document.getElementById(`bcf-${f.side}-${f.slot}`);
+        const bbs = document.getElementById(`bbs-${f.side}-${f.slot}`);
+        if (bcl) bcl.textContent = `⚠️ ${(f.bossCharge.remainMs/1000).toFixed(1)}s 破盾`;
+        if (bcf) bcf.style.width = Math.max(0, Math.min(100, (f.bossCharge.remainMs / f.bossCharge.totalMs) * 100)) + '%';
+        if (bbs) bbs.style.width = Math.max(0, Math.min(100, (f.bossCharge.shield / f.bossCharge.maxShield) * 100)) + '%';
+      } else {
+        bcBox.style.display = 'none';
+      }
+    }
     const stRow = document.getElementById(`st-${f.side}-${f.slot}`);
     if (stRow) {
       const chips = [];
@@ -7591,6 +7622,87 @@ html, body {
       }
     }
 
+    // 8th Backup Unit Tag-In when first player unit falls
+    if (!activeBattle.subUsed && state.subUid && pList.some(p => p.hp <= 0) && aliveP.length > 0) {
+      const subPoke = (state.roster || []).find(x => x.uid === state.subUid);
+      const deadSlotIdx = pList.findIndex(p => p.hp <= 0);
+      if (subPoke && deadSlotIdx !== -1 && POKEDEX[subPoke.species]) {
+        activeBattle.subUsed = true;
+        const spSub = POKEDEX[subPoke.species];
+        const stSub = computePokeStats(subPoke);
+        const oldDead = pList[deadSlotIdx];
+        const subCls = getTacticalClass(subPoke.species).id;
+        const newUnit = {
+          side:'player', slot:oldDead.slot, zone:oldDead.zone, front:oldDead.front, isBoss:false,
+          species:subPoke.species, name:((subPoke.shiny && !spSub.shiny) ? '✨' : '') + spSub.name,
+          shiny:!!subPoke.shiny, evoStage:subPoke.evoStage || 1, stars:subPoke.stars || 0,
+          teraType:subPoke.teraType || null, types:spSub.types, skill:spSub.skill, heal:spSub.heal || 0,
+          awaken:spSub.awaken || null, transformed:false, spriteOverride:null,
+          maxHp:stSub.hp, hp:stSub.hp, atk:stSub.atk, def:stSub.def, spd:stSub.spd,
+          en:65, crit:0.15, lifesteal:0, critHeal:0, dmgRed:0, regenPct:0, onHitStatus:{},
+          frozenTurns:0, shield:Math.round(stSub.hp * 0.15), buffTurns:0, statuses:{}, cds:{1:0,2:0,3:0},
+          relics:activeBattle.config.relics || [], atb:85, posX:0, posY:0, dmgDealt:0
+        };
+        pList[deadSlotIdx] = newUnit;
+        renderBattlefield(pList, eList);
+        const newEl = document.getElementById(`f-player-${newUnit.slot}`);
+        if (newEl) newEl.classList.add('sub-tag-entry');
+        showUltBanner(`⚽ 後備奇兵登場！${newUnit.name}`, '', newUnit);
+        if (subCls === 'tank' || subCls === 'mid') {
+          pList.filter(p => p.hp > 0).forEach(p => {
+            p.shield = Math.max(p.shield || 0, Math.round(p.maxHp * 0.18));
+            updateFighterBars(p);
+          });
+          aliveE.forEach(e => { if (Math.abs(e.posX || 0) > 40) { e.posX = 0; spawnFloatingText(e, '💨 擊退!', 'shield'); } });
+          appendBattleLog(`<strong style="color:#38bdf8">⚽ 登場援護【${newUnit.name}】進場！全隊獲得 18% 護盾並擊退敵方刺客！</strong>`);
+        } else if (subCls === 'support') {
+          pList.filter(p => p.hp > 0).forEach(p => {
+            p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.22));
+            p.en = Math.min(100, (p.en || 0) + 30);
+            updateFighterBars(p);
+          });
+          appendBattleLog(`<strong style="color:#4ade80">⚽ 登場援護【${newUnit.name}】進場！全隊回復 22% 生命並 +30 怒氣！</strong>`);
+        } else {
+          aliveE.forEach(e => {
+            const imp = Math.max(25, Math.round(newUnit.atk * 1.6 - e.def * 0.3));
+            e.hp = Math.max(0, e.hp - imp);
+            newUnit.dmgDealt += imp;
+            activeBattle.totalDamage += imp;
+            spawnFloatingText(e, `💥登場 -${imp}`, 'crit');
+            updateFighterBars(e);
+          });
+          appendBattleLog(`<strong style="color:#facc15">⚽ 登場援護【${newUnit.name}】突襲進場，對全敵造成衝擊傷害！</strong>`);
+        }
+      }
+    }
+
+    // Tick Boss Charge & Break Debuff & Elemental Marks
+    aliveP.concat(aliveE).forEach(u => {
+      if (u.breakDebuffMs > 0) u.breakDebuffMs = Math.max(0, u.breakDebuffMs - dtGame);
+      if (u.statuses) {
+        if (u.statuses.wet > 0) u.statuses.wet = Math.max(0, u.statuses.wet - dtGame / 1000);
+        if (u.statuses.grassMark > 0) u.statuses.grassMark = Math.max(0, u.statuses.grassMark - dtGame / 1000);
+        if (u.statuses.iceMark > 0) u.statuses.iceMark = Math.max(0, u.statuses.iceMark - dtGame / 1000);
+      }
+      if (u.bossCharge && u.bossCharge.active && u.hp > 0) {
+        u.bossCharge.remainMs -= dtGame;
+        updateFighterBars(u);
+        if (u.bossCharge.remainMs <= 0) {
+          const bc = u.bossCharge;
+          u.bossCharge = null;
+          updateFighterBars(u);
+          showUltBanner(`💀 ${u.name} 蓄力完成：【${bc.ultName}】`, '', u);
+          aliveP.forEach(t => {
+            if (t.hp <= 0) return;
+            const d = Math.max(15, Math.round((u.atk * bc.skillMult - t.def * 0.35) * 1.15));
+            t.hp = Math.max(0, t.hp - d);
+            spawnFX(u, t, bc.atkType, d, '💥蓄力大招', true, false, 'ult', bc.ultName);
+            updateFighterBars(t);
+          });
+        }
+      }
+    });
+
     // Continuous Real-Time Movement to Actual Target Coordinates + Support Weather Flip + Live DPS
     const walkDt = dtGame / 1000;
     const bfEl = document.getElementById('battlefield');
@@ -7704,6 +7816,7 @@ html, body {
     allAlive.forEach(u => {
       if (u.hp <= 0) return;
       if (!u.statuses) u.statuses = {};
+      if (u.bossCharge && u.bossCharge.active) return;
       if (u.statuses.stun > 0) {
         u.statuses.stun = Math.max(0, u.statuses.stun - (dtGame / 1000));
         if (u.statuses.stun === 0) updateFighterBars(u);
@@ -7851,6 +7964,50 @@ html, body {
       moveName = chosenActive.name;
     }
 
+    // Enemy Boss 2.5s Charge & Breakable Shield before Ult
+    if (actor.side === 'enemy' && actor.isBoss && powerLevel === 'ult' && !(actor.bossCharge && actor.bossCharge.active)) {
+      const sh = Math.max(120, Math.round(actor.maxHp * 0.14));
+      actor.bossCharge = { active: true, remainMs: 2500, totalMs: 2500, shield: sh, maxShield: sh, ultName: moveName, skillMult, atkType };
+      actor.en = 0;
+      spawnFloatingText(actor, '⚠️ 蓄力 2.5s! 集火破盾!', 'status');
+      appendBattleLog(`<strong style="color:#f43f5e">⚠️ 【${actor.name}】開始蓄力【${moveName}】（2.5秒）！快集火打破護盾打斷！</strong>`);
+      updateFighterBars(actor);
+      return;
+    }
+
+    // Combo Ult Check (雙人合體奧義)
+    let isComboUlt = false;
+    if (powerLevel === 'ult') {
+      const COMBO_PAIRS = [
+        { a:['zacian'], b:['zamazenta'], name:'⚔️🛡️ 劍盾王者雙星斬', mult:1.65, bonus:'shield' },
+        { a:['solgaleo'], b:['lunala'], name:'☀️🌙 日月輪迴極光爆', mult:1.65, bonus:'heal' },
+        { a:['koraidon'], b:['miraidon'], name:'🔥⚡ 朱紫雙龍超電磁撞', mult:1.70, bonus:'para' },
+        { a:['charizard','charizardmegax','charizardmegay'], b:['blastoise','blastoisemega','venusaur','venusaurmega'], name:'🔥💧🌿 關都御三家合體奧義', mult:1.60, bonus:'heal' },
+        { a:['dialga'], b:['palkia','giratina'], name:'⏳🌌 神奧時空創滅破', mult:1.65, bonus:'stun' },
+        { a:['kyogre'], b:['groudon','rayquaza'], name:'🌊🌋 豐緣超古代天地滅', mult:1.65, bonus:'burn' },
+        { a:['mewtwo','mewtwomegax','mewtwomegay'], b:['mew'], name:'🔮✨ 始源超能雙星共鳴', mult:1.65, bonus:'en' }
+      ];
+      for (const cp of COMBO_PAIRS) {
+        const isA = cp.a.includes(actor.species);
+        const isB = cp.b.includes(actor.species);
+        if (!isA && !isB) continue;
+        const partner = allies.find(al => al !== actor && al.hp > 0 && (al.en || 0) >= 75 && (isA ? cp.b.includes(al.species) : cp.a.includes(al.species)));
+        if (partner) {
+          isComboUlt = true;
+          partner.en = 0;
+          updateFighterBars(partner);
+          skillMult *= cp.mult;
+          moveName = cp.name;
+          showUltBanner(`✨ 合體奧義！${actor.name} × ${partner.name}：【${cp.name}】`, '', actor);
+          appendBattleLog(`<strong style="color:#fde047">✨ 雙人合體奧義發動！【${actor.name}】×【${partner.name}】施放 ${cp.name}！</strong>`);
+          if (cp.bonus === 'shield') allies.forEach(a => { a.shield = Math.max(a.shield||0, Math.round(a.maxHp*0.18)); updateFighterBars(a); });
+          if (cp.bonus === 'heal') allies.forEach(a => { a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp*0.16)); updateFighterBars(a); });
+          if (cp.bonus === 'en') allies.forEach(a => { a.en = Math.min(100, (a.en||0) + 30); updateFighterBars(a); });
+          break;
+        }
+      }
+    }
+
     // Mega / Tera Awakening on Ultimate
     if (powerLevel === 'ult' && actor.awaken && !actor.transformed) {
       actor.transformed = true;
@@ -7861,7 +8018,7 @@ html, body {
       if (activeBattle) renderBattlefield(activeBattle.pList, activeBattle.eList);
       showUltBanner(`${actor.awaken.name} 覺醒！${moveName}`, '', actor);
       playSfx('ult');
-    } else if (powerLevel === 'ult') {
+    } else if (powerLevel === 'ult' && !isComboUlt) {
       showUltBanner(`${actor.name}：【${moveName}】`, '', actor);
     }
 
@@ -7944,9 +8101,63 @@ html, body {
           }
         }
         const pressureMult = 1 + Math.max(0, actor.advSteps || 0) * 0.06;
+        const breakAmp = (target.breakDebuffMs > 0) ? 1.40 : 1.0;
         const rawDmg = Math.max(12, atkVal * pressureMult * finalSkillMult * bossMult * ultHeroMult * badgeSkillMult - effTargetDef * 0.40);
         const dmgRed = (target.dmgRed || 0) + (isGuard ? 0.30 : 0);
-        let finalDmg = Math.max(typeMult === 0 ? 1 : 8, Math.round(rawDmg * (typeMult === 0 ? 0.15 : typeMult) * weakAmp * weatherMult * (isCrit ? 1.5 : 1) * (1 - Math.min(0.75, dmgRed)) * (0.92 + Math.random() * 0.16)));
+        let finalDmg = Math.max(typeMult === 0 ? 1 : 8, Math.round(rawDmg * breakAmp * (typeMult === 0 ? 0.15 : typeMult) * weakAmp * weatherMult * (isCrit ? 1.5 : 1) * (1 - Math.min(0.75, dmgRed)) * (0.92 + Math.random() * 0.16)));
+
+        // Boss Breakable Charge Shield
+        if (target.bossCharge && target.bossCharge.active) {
+          const isCtrl = !!(chosenActive && ['stun','freeze','paralyze'].includes(chosenActive.status));
+          const brkHit = finalDmg + (isCtrl ? Math.round(target.bossCharge.maxShield * 0.18) : 0);
+          target.bossCharge.shield = Math.max(0, target.bossCharge.shield - brkHit);
+          if (target.bossCharge.shield <= 0) {
+            target.bossCharge = null;
+            target.statuses.stun = 2.0;
+            target.breakDebuffMs = 2000;
+            spawnFloatingText(target, '💥 破防打斷! 受傷+40%', 'crit');
+            appendBattleLog(`<strong style="color:#fde047">💥 【${actor.name}】擊破【${target.name}】蓄力護盾！大招被打斷，BOSS 暈眩 2 秒（受傷 +40%）！</strong>`);
+          }
+        }
+
+        // Elemental Reactions (元素反應連鎖)
+        if (!target.statuses) target.statuses = {};
+        if (atkType === 'water') {
+          target.statuses.wet = 4.0;
+        } else if (atkType === 'grass' || atkType === 'bug') {
+          target.statuses.grassMark = 4.0;
+        } else if (atkType === 'ice') {
+          target.statuses.iceMark = 4.0;
+        } else if (atkType === 'electric' && target.statuses.wet > 0) {
+          target.statuses.wet = 0;
+          const chainDmg = Math.max(15, Math.round(finalDmg * 0.35));
+          finalDmg += chainDmg;
+          spawnFloatingText(target, `⚡感電彈射 +${chainDmg}`, 'crit');
+          foes.filter(f => f !== target && f.hp > 0).slice(0, 2).forEach(nf => {
+            nf.hp = Math.max(0, nf.hp - chainDmg);
+            actor.dmgDealt = (actor.dmgDealt || 0) + chainDmg;
+            if (actor.side === 'player') activeBattle.totalDamage += chainDmg;
+            spawnFloatingText(nf, `⚡感電 -${chainDmg}`, 'crit');
+            updateFighterBars(nf);
+          });
+        } else if (atkType === 'fire' && (target.statuses.freeze > 0 || target.statuses.iceMark > 0)) {
+          target.statuses.iceMark = 0;
+          const meltDmg = Math.max(20, Math.round(finalDmg * 0.55));
+          finalDmg += meltDmg;
+          spawnFloatingText(target, `🔥❄️融化 +${meltDmg}`, 'crit');
+        } else if (atkType === 'fire' && (target.statuses.grassMark > 0 || target.types.includes('grass') || target.types.includes('bug'))) {
+          target.statuses.grassMark = 0;
+          const spreadDmg = Math.max(15, Math.round(finalDmg * 0.35));
+          finalDmg += spreadDmg;
+          spawnFloatingText(target, `🔥🌿烈焰擴散 +${spreadDmg}`, 'crit');
+          foes.filter(f => f !== target && f.hp > 0).slice(0, 2).forEach(nf => {
+            nf.hp = Math.max(0, nf.hp - spreadDmg);
+            actor.dmgDealt = (actor.dmgDealt || 0) + spreadDmg;
+            if (actor.side === 'player') activeBattle.totalDamage += spreadDmg;
+            spawnFloatingText(nf, `🔥擴散 -${spreadDmg}`, 'status');
+            updateFighterBars(nf);
+          });
+        }
 
         // Shield absorption
         let absorbed = 0;
@@ -10689,7 +10900,32 @@ html, body {
     }
   }
 
+  function calcDungeonTeamPower(teamIds, sc, opts = {}) {
+    let sum = 0;
+    const aceHpM = opts.aceHpM || 1.95;
+    const regHpM = opts.regHpM || 1.2;
+    const aceAtkM = opts.aceAtkM || 1.18;
+    const regAtkM = opts.regAtkM || 1.0;
+    const defM = opts.defM || 1.0;
+    (teamIds || []).forEach((id, i) => {
+      const sp = POKEDEX[id] || POKEDEX.pikachu;
+      const isAce = i === 0;
+      const hp = Math.round(sp.hp * sc * (isAce ? aceHpM : regHpM));
+      const atk = Math.round(sp.atk * sc * (isAce ? aceAtkM : regAtkM));
+      const def = Math.round(sp.def * sc * defM);
+      const spd = sp.spd;
+      sum += Math.round(hp * 0.45 + atk * 4.2 + def * 3.1 + spd * 2.0);
+    });
+    return sum;
+  }
+
+  function powerBadgeHtml(enemyPow, myPow) {
+    const ok = myPow >= enemyPow;
+    return `<div style="font-size:10px;font-weight:800;color:${ok?'#4ade80':'#fca5a5'};margin:2px 0;">⚔️ 敵方戰力：${fmtNum(enemyPow)} <span style="color:#94a3b8;font-weight:600;">(我方 ${fmtNum(myPow)})</span></div>`;
+  }
+
   function renderDungeon() {
+    const myDungeonPow = getTeamPower();
     const wrap = document.getElementById('dungeon-content');
     if (dungeonSub === 'gyms') {
       const cleared = state.gymsCleared || [];
@@ -10701,7 +10937,7 @@ html, body {
         <div class="panel">
           <div class="panel-head">
             <div class="panel-title">🏅 八大屬性道館（已獲得 ${cleared.length} / 8 徽章）</div>
-            <span class="rarity-badge rb-SSR">目前道館難度 Tier ${Math.min(8, nextTier)}</span>
+            <span class="rarity-badge rb-SSR">我方戰力 ${fmtNum(myDungeonPow)}｜Tier ${Math.min(8, nextTier)}</span>
           </div>
           <p style="font-size:11px;color:var(--text-sub);margin-bottom:8px;">
             8 座不同屬性道館可<strong>隨意任選順序挑戰</strong>！每打贏一座獲得永久能力徽章，同時剩餘道館難度會隨之提升。
@@ -10717,7 +10953,8 @@ html, body {
                     <span class="rarity-badge ${isDone?'rb-R':'rb-UR'}">${tierShow}</span>
                   </div>
                   <div style="font-size:10px;color:#fef08a;margin:3px 0;">🏅 ${g.badge}：${g.bonusTxt}</div>
-                  <div style="font-size:10px;color:var(--text-sub);margin-bottom:6px;">屬性：${TYPES[g.type].zh}系</div>
+                  <div style="font-size:10px;color:var(--text-sub);margin-bottom:2px;">屬性：${TYPES[g.type].zh}系</div>
+                  ${powerBadgeHtml(calcDungeonTeamPower(g.team, +(3.40 * Math.pow(1.42, nextTier - 1)).toFixed(2), { aceHpM:2.45, regHpM:1.45, aceAtkM:1.35, regAtkM:1.15, defM:1.25 }), myDungeonPow)}
                   <button class="btn ${isDone?'btn-green':'btn-red'} btn-sm" style="width:100%;" data-fight-gym="${g.id}">
                     ${isDone ? '⚔️ 重溫道館戰' : `⚔️ 挑戰（Tier ${nextTier}）`}
                   </button>
@@ -10742,6 +10979,7 @@ html, body {
                     <span class="rarity-badge rb-UR">Lv.${idx + 9} 難度</span>
                   </div>
                   <div style="font-size:10px;color:#5eead4;margin:3px 0;">🎁 ${e4.reward}</div>
+                  ${powerBadgeHtml(calcDungeonTeamPower(e4.team, +(11.5 * Math.pow(1.55, idx)).toFixed(2), { aceHpM:2.4, regHpM:1.35, aceAtkM:1.25, regAtkM:1.05, defM:1.1 }), myDungeonPow)}
                   <button class="btn ${isDone?'btn-gold':'btn-purple'} btn-sm" style="width:100%;margin-top:4px;" data-fight-e4="${idx}" ${canFight?'':'disabled'}>
                     ${!e4Unlocked ? '🔒 需 8 徽章' : (!prevCleared ? '🔒 需擊敗前位天王' : (isDone ? '⚔️ 再次挑戰' : '🔥 挑戰天王'))}
                   </button>
@@ -10928,6 +11166,7 @@ html, body {
                 <div>
                   <div style="font-weight:900;color:#fef08a;">${d.title}</div>
                   <div style="font-size:10px;color:#4ade80;margin-top:2px;">🎁 獎勵：${d.rewardTxt}</div>
+                  ${powerBadgeHtml(calcDungeonTeamPower(d.team, +(tScale * (0.85 + Math.min(2.5, (state.maxStage || 1) * 0.08))).toFixed(2), { aceHpM:0.9, regHpM:0.9, aceAtkM:0.72, regAtkM:0.72, defM:0.72 }), myDungeonPow)}
                   <div style="font-size:10px;color:var(--text-sub);">今日剩餘次數：${d.tries} / 3</div>
                 </div>
                 <button class="btn btn-cyan btn-sm" data-run-mat="${d.key}" ${d.tries<=0?'disabled':''}>${d.tries<=0?'今日已滿':'⚔️ 挑戰'}</button>
@@ -11293,7 +11532,7 @@ html, body {
           <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg-card);padding:12px;border-radius:10px;border:1px solid var(--border);flex-wrap:wrap;">
             <div>
               <div style="font-weight:800;color:var(--poke-gold);">本層獎勵：${isBoss ? '400💎 + 15🔮 + 3 覺醒核心' : '80💎 + 5🔮 + 500🪙'}</div>
-              <div style="font-size:11px;color:var(--text-sub);margin-top:3px;">推薦戰力：${(1800 + fl * 750).toLocaleString()}</div>
+              ${powerBadgeHtml(Math.round((1800 + fl * 750) * (fl % 10 === 0 ? 1.35 : 1.0)), myDungeonPow)}
             </div>
             <button class="btn btn-red" id="btn-tower-fight">⚔️ 挑戰第 ${fl} 層</button>
           </div>
@@ -11384,6 +11623,7 @@ html, body {
               <h3 style="color:var(--ur-color);">${boss.name} ${isFeatured ? '<span class="rarity-badge rb-UR">⭐ 今日雙倍碎片</span>' : ''}</h3>
               <div style="margin:4px 0;">${typeBadgesHtml(sp.types)}</div>
               <div style="font-size:11px;color:var(--text-sub);">${boss.desc}｜HP ${boss.maxHp.toLocaleString()}</div>
+              ${powerBadgeHtml(Math.round(boss.maxHp * 0.45 + Math.round((160 + (state.maxStage||1)*18)*1.4) * 4.2 + 135 * 3.1 + 110 * 2.0), myDungeonPow)}
               <div style="font-size:12px;color:var(--poke-gold);margin-top:4px;font-weight:800;">今日最高傷害：${state.bossDaily.bestDmg.toLocaleString()}</div>
             </div>
             <button class="btn btn-red" id="btn-boss-fight" ${state.bossDaily.triesLeft<=0?'disabled':''}>🔥 進入團戰</button>
@@ -11474,7 +11714,7 @@ html, body {
             <div style="flex-shrink:0;">${getSpriteHtml('arceus')}</div>
             <div style="flex:1;min-width:210px;">
               <div style="font-size:15px;font-weight:900;color:#fde68a;">🌌 創世神・阿爾宙斯（世界級首領）</div>
-              <div style="font-size:11.5px;color:#e2e8f0;margin:4px 0;">HP：<strong>50,000,000</strong>｜極高雙防與全場制裁之礫｜全服玩家共同討伐，依傷害排行發放豪華鑽石！</div>
+              <div style="font-size:11.5px;color:#e2e8f0;margin:4px 0;">戰力：<strong>${fmtNum(Math.round(50000000*0.45 + Math.round((240+(state.maxStage||1)*25)*1.5)*4.2 + 220*3.1 + 130*2.0))}</strong>（我方 ${fmtNum(myDungeonPow)}）｜HP：<strong>50,000,000</strong>｜極高雙防與全場制裁之礫｜全服玩家共同討伐，依傷害排行發放豪華鑽石！</div>
               <div style="font-size:11px;color:#5eead4;font-weight:800;">
                 我的今日累積傷害：${(wr.totalDmg||0).toLocaleString()} ｜ 單場最高：${(wr.bestDmg||0).toLocaleString()}
               </div>
@@ -11573,6 +11813,7 @@ html, body {
                     <div>
                       <div style="font-weight:900;font-size:12px;">${b.name}</div>
                       <div style="font-size:10px;color:#fde047;">🎁 ${b.desc}</div>
+                      ${powerBadgeHtml(calcDungeonTeamPower([b.sp, b.sp, b.sp, b.sp, b.sp], b.sc, { aceHpM:2.6, regHpM:1.3, aceAtkM:1.3, regAtkM:1.0, defM:1.1 }), myDungeonPow)}
                     </div>
                   </div>
                   <button class="btn btn-red btn-sm" data-vip-boss="${b.tier}" ${vb.triesLeft<=0?'disabled':''}>${vb.triesLeft<=0?'今日已滿':'⚔️ 挑戰'}</button>
@@ -12626,7 +12867,43 @@ html, body {
           <div style="font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${sp.name}</div>
         </div>
       `;
-    }).join('');
+    }).join('') + (() => {
+      const subP = state.subUid ? state.roster.find(x => x.uid === state.subUid && !state.team.includes(x.uid)) : null;
+      if (!subP) {
+        return `<div class="form-slot" id="adv-sub-slot" style="border-color:#c084fc;"><div class="slot-role" style="color:#e9d5ff;">⚽ 後備奇兵</div><div style="font-size:18px;color:#a855f7;">＋</div></div>`;
+      }
+      const spS = POKEDEX[subP.species];
+      const stS = computePokeStats(subP);
+      return `<div class="form-slot filled" id="adv-sub-slot" style="border-color:#c084fc;"><div class="slot-role" style="color:#e9d5ff;">⚽ 後備 · Lv.${stS.effLv}</div><div style="height:40px;display:flex;align-items:center;justify-content:center;">${getSpriteHtml(subP.species)}</div><div style="font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${spS.name}</div></div>`;
+    })();
+    document.getElementById('adv-sub-slot')?.addEventListener('click', () => {
+      const cands = (state.roster || []).filter(p => !state.team.includes(p.uid)).sort((a,b) => computePokeStats(b).power - computePokeStats(a).power);
+      openModal(`
+        <h3 style="margin-bottom:6px;color:#e9d5ff;">⚽ 選擇第 8 隻「後備奇兵」登場援護</h3>
+        <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">當場上第一隻友軍陣亡時，後備奇兵會從精靈球跳入場內發動專屬「登場技」！</div>
+        <div style="max-height:280px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;">
+          <button class="btn btn-sm" data-pick-sub="0">❌ 卸下後備</button>
+          ${cands.slice(0, 40).map(p => {
+            const sp = POKEDEX[p.species];
+            const st = computePokeStats(p);
+            const cls = getTacticalClass(p.species);
+            return `<button class="btn btn-sm ${state.subUid===p.uid?'btn-gold':''}" data-pick-sub="${p.uid}" style="display:flex;flex-direction:column;align-items:center;padding:6px;">
+              ${getSpriteHtml(p.species)}
+              <span style="font-size:10.5px;font-weight:800;">${sp.name}</span>
+              <span style="font-size:9px;color:#94a3b8;">${cls.name} · ${fmtNum(st.power)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      `);
+      document.querySelectorAll('[data-pick-sub]').forEach(b => {
+        b.addEventListener('click', () => {
+          const v = parseInt(b.dataset.pickSub, 10);
+          state.subUid = v || null;
+          saveState(); closeModal(); renderAll();
+          toast(v ? '⚽ 已設定後備奇兵！' : '已卸下後備奇兵');
+        });
+      });
+    });
     row.querySelectorAll('[data-form-slot]').forEach(el => {
       el.addEventListener('click', () => {
         const idx = parseInt(el.dataset.formSlot, 10);
@@ -13713,7 +13990,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v3.0.0';
+  const GAME_VERSION = 'v3.1.1';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
