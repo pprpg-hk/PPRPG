@@ -1972,9 +1972,9 @@ html, body {
         <div class="gacha-card" style="border-color:#b45309;">
           <div class="panel-head">
             <div class="panel-title">🌟 高級球召喚（純隨機召喚）</div>
-            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-UR">UR 2.8%｜SSR 15%</span><button class="btn btn-sm" data-pool-view="diamond">📋 獎池</button></div>
+            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-UR">UR 3.2%｜50抽必中</span><button class="btn btn-sm" data-pool-view="diamond">📋 獎池</button></div>
           </div>
-          <div style="font-size:11px;color:var(--text-sub);">距離 UR 保底（60抽必中）仲差：<strong style="font-family:var(--font-display);color:var(--gold-bright);font-size:13px;" id="pity-left">60</strong> 抽</div>
+          <div style="font-size:11px;color:var(--text-sub);">全鑽石池共通保底（31抽起逐抽加率・50抽必中 UR）仲差：<strong style="font-family:var(--font-display);color:var(--gold-bright);font-size:13px;" id="pity-left">50</strong> 抽</div>
           <div class="pity-bar-wrap"><div class="pity-fill" id="pity-fill" style="width:0%"></div></div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
             <button class="btn btn-cyan" style="flex:1;" id="btn-pull-1">單抽（300💎 / 1球）</button>
@@ -2046,7 +2046,7 @@ html, body {
         <div class="gacha-card" style="border-color:#a855f7;">
           <div class="panel-head">
             <div class="panel-title">💠 太晶覺醒豪華蛋（UR／SSR／SR＋核心）</div>
-            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-SSR">UR 2.8%｜SSR 34%｜SR 63.2%</span><button class="btn btn-sm" data-pool-view="awaken">📋 獎池</button></div>
+            <div style="display:flex;align-items:center;gap:5px;"><span class="rarity-badge rb-SSR">UR 4.0%｜50抽必中</span><button class="btn btn-sm" data-pool-view="awaken">📋 獎池</button></div>
           </div>
           <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px;">包含 UR 神獸、SSR 準神與 SR 精靈，每抽額外附送 <strong>Mega/太晶覺醒核心 + 隨機屬性進化石</strong>！</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;">
@@ -10380,9 +10380,9 @@ html, body {
   function renderGacha() {
     document.getElementById('gacha-fp').textContent = state.res.fp.toLocaleString();
     document.getElementById('gacha-balls').textContent = state.res.ultraBall;
-    const left = Math.max(1, 60 - (state.pityCount || 0));
+    const left = Math.max(1, 50 - (state.pityCount || 0));
     document.getElementById('pity-left').textContent = left;
-    document.getElementById('pity-fill').style.width = Math.min(100, ((state.pityCount || 0) / 60) * 100) + '%';
+    document.getElementById('pity-fill').style.width = Math.min(100, ((state.pityCount || 0) / 50) * 100) + '%';
     ensureDailyBoss();
     const wlLeftEl = document.getElementById('wl-daily-left');
     if (wlLeftEl) wlLeftEl.textContent = `今日剩餘 ${Math.max(0, 200 - (state.wishlistDaily.used || 0))}/200`;
@@ -10429,6 +10429,17 @@ html, body {
     if (skipBtn) skipBtn.onclick = () => { clearTimeout(t); finish(); };
   }
 
+  function rollUrWithPity(baseRate = 0.032) {
+    state.pityCount = (state.pityCount || 0) + 1;
+    const softBonus = state.pityCount >= 31 ? (state.pityCount - 30) * 0.035 : 0;
+    const effRate = Math.min(1, baseRate + softBonus);
+    if (state.pityCount >= 50 || Math.random() < effRate) {
+      state.pityCount = 0;
+      return true;
+    }
+    return false;
+  }
+
   function doGachaPull(mode, count) {
     if (mode === 'diamond') {
       const useBalls = state.res.ultraBall >= count;
@@ -10449,17 +10460,17 @@ html, body {
     for (let i = 0; i < count; i++) {
       let spId = null;
       if (mode === 'diamond') {
-        state.pityCount = (state.pityCount || 0) + 1;
-        const roll = Math.random();
-        if (state.pityCount >= 60 || roll < 0.028) {
-          state.pityCount = 0;
+        if (rollUrWithPity(0.032)) {
           spId = Math.random() < 0.65 ? state.wishlist.ur : GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)];
-        } else if (roll < 0.168) {
+        } else {
+          const roll = Math.random();
+          if (roll < 0.18) {
           spId = Math.random() < 0.65 ? (Math.random()<0.5 ? state.wishlist.ssr1 : state.wishlist.ssr2) : GACHA_POOL_SSR[Math.floor(Math.random() * GACHA_POOL_SSR.length)];
         } else if (roll < 0.60) {
           spId = GACHA_POOL_SR[Math.floor(Math.random() * GACHA_POOL_SR.length)];
-        } else {
-          spId = GACHA_POOL_R[Math.floor(Math.random() * GACHA_POOL_R.length)];
+          } else {
+            spId = GACHA_POOL_R[Math.floor(Math.random() * GACHA_POOL_R.length)];
+          }
         }
       } else {
         const roll = Math.random();
@@ -10618,7 +10629,7 @@ html, body {
 
     const results = [];
     for (let i = 0; i < count; i++) {
-      const isUr = Math.random() < 0.008;
+      const isUr = rollUrWithPity(0.065);
       let spId;
       if (isUr) {
         spId = Math.random() < 0.65 ? state.wishlist.ur : GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)];
@@ -10649,11 +10660,13 @@ html, body {
 
     const results = [];
     for (let i = 0; i < count; i++) {
-      const roll = Math.random();
       let pickPool = poolSR.length ? poolSR : pool;
-      if (roll < 0.028 && poolUR.length) pickPool = poolUR;
-      else if (roll < 0.24 && poolSSR.length) pickPool = poolSSR;
-      else if (roll > 0.72 && poolR.length) pickPool = poolR;
+      if (poolUR.length && rollUrWithPity(0.035)) pickPool = poolUR;
+      else {
+        const roll = Math.random();
+        if (roll < 0.24 && poolSSR.length) pickPool = poolSSR;
+        else if (roll > 0.72 && poolR.length) pickPool = poolR;
+      }
       const spId = pickPool[Math.floor(Math.random() * pickPool.length)];
       const res = addPokemon(spId, 1, true);
       results.push({ spId, dup: res && res.duplicate, shardGain: res && res.shardGain });
@@ -10673,10 +10686,9 @@ html, body {
     const results = [];
     let coreGain = 0, stoneGain = 0;
     for (let i = 0; i < count; i++) {
-      const roll = Math.random();
-      const spId = roll < 0.028 ? GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)]
-                 : roll < 0.35 ? GACHA_POOL_SSR[Math.floor(Math.random() * GACHA_POOL_SSR.length)]
-                 : GACHA_POOL_SR[Math.floor(Math.random() * GACHA_POOL_SR.length)];
+      const spId = rollUrWithPity(0.040) ? GACHA_POOL_UR[Math.floor(Math.random() * GACHA_POOL_UR.length)]
+                 : (Math.random() < 0.35 ? GACHA_POOL_SSR[Math.floor(Math.random() * GACHA_POOL_SSR.length)]
+                 : GACHA_POOL_SR[Math.floor(Math.random() * GACHA_POOL_SR.length)]);
       const res = addPokemon(spId, 1, true);
       const cAdd = 1 + (Math.random() < 0.35 ? 1 : 0);
       const sk = stoneKeys[Math.floor(Math.random() * stoneKeys.length)];
@@ -10801,8 +10813,7 @@ html, body {
       const results = [];
       let coreTot = 0;
       for (let i = 0; i < count; i++) {
-        const roll = Math.random();
-        const pickArr = (roll < 0.028 && urIds.length) ? urIds : (ssrIds.length ? ssrIds : poolIds);
+        const pickArr = (urIds.length && rollUrWithPity(0.045)) ? urIds : (ssrIds.length ? ssrIds : poolIds);
         const spId = pickArr[Math.floor(Math.random() * pickArr.length)];
         const res = addPokemon(spId, 1, true);
         let extra = '';
@@ -14270,7 +14281,7 @@ html, body {
   }
 
   // ==================== VERSION & AUTO UPDATE CHECK ====================
-  const GAME_VERSION = 'v3.2.9';
+  const GAME_VERSION = 'v3.3.0';
   let latestRemoteVersion = GAME_VERSION;
   let updateNotifiedOnce = false;
 
